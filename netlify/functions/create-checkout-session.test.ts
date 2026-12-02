@@ -1,0 +1,52 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import createCheckout from "./create-checkout-session";
+
+const mocks = vi.hoisted(() => ({ create: vi.fn() }));
+vi.mock("stripe", () => ({
+  default: class { checkout = { sessions: { create: mocks.create } }; },
+}));
+
+const email = "example@example.com";
+const order = {
+  sender_name: "Sender", sender_email: email, recipient_name: "Recipient", address_line1: "1 Example Street",
+  city: "Fargo", state_region: "ND", postal_code: "58102", return_name: "Sender",
+  return_address_line1: "2 Example Street", return_city: "Fargo", return_state: "ND",
+  return_postal_code: "58102", signature_name: "Sender",
+};
+const request = (count: number, quotedSubtotal: number, host = "mailingmemories.com") =>
+  new Request(`https://${host}/api/create-checkout-session`, {
+    method: "POST", body: JSON.stringify({
+      contactEmail: email, quotedSubtotal,
+      order: { ...order, message_text: Array(count - 1).fill("word").join(" "), amount_cents: 1 },
+    }),
+  });
+
+afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+describe("checkout entry point", () => {
+  it.each([[300, 1500, 0], [301, 2000, 1], [500, 2000, 1], [501, 2500, 2]])(
+    "charges the expected Stripe line items for %i words", async (words, subtotal, inserts) => {
+      vi.stubGlobal("Netlify", { env: { get: (name: string) => name === "SUPABASE_URL" ? "https://example.invalid" : "test-config" } });
+      vi.stubGlobal("fetch", vi.fn(async (_url, init) => {
+        const row = JSON.parse(init.body);
+        return Response.json(init.method === "POST" ? [{ id: row.id }] : [row]);
+      }));
+      mocks.create.mockResolvedValue({ id: "cs_test_example", url: "https://example.invalid/checkout" });
+      expect((await createCheckout(request(words, subtotal))).status).toBe(200);
+      const params = mocks.create.mock.calls[0][0];
+      expect(params.line_items).toHaveLength(inserts ? 2 : 1);
+      expect(params.line_items[0]).toMatchObject({ quantity: 1 });
+      if (inserts) expect(params.line_items[1]).toMatchObject({ quantity: inserts, price_data: { unit_amount: 500 } });
+      expect(params.metadata).toMatchObject({ orderFlow: "durable-v2" });
+    },
+  );
+
+  it("blocks a stale price or preview host before touching Stripe or order storage", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    expect((await createCheckout(request(301, 1500))).status).toBe(409);
+    expect((await createCheckout(request(301, 2000, "preview.example.invalid"))).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+});

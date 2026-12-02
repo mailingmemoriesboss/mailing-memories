@@ -4,7 +4,7 @@ const sections = [
   {
     title: "Ordering and payment",
     body: [
-      "The current Mailing Memories service is a $15 handwritten card. Orders are placed through the integrated /send flow.",
+      "A handwritten card is $15 for up to 300 words inside, including the signature. Each additional 200 words or fewer is written inside a smaller folded insert for $5. The total is shown before checkout.",
       "Stripe handles checkout. An order enters production only after payment is verified and the paid order is available in the active order system.",
     ],
   },
@@ -24,7 +24,7 @@ const sections = [
   {
     title: "If the information supplied with the order is incorrect",
     body: [
-      "If the card was produced correctly from the information supplied with the order, but that information contained an incorrect name, address, message, or other detail, a replacement normally requires a new $15 order and payment.",
+      "If the card was produced correctly from the information supplied with the order, but that information contained an incorrect name, address, message, or other detail, a replacement normally requires a new order and payment.",
     ],
   },
   {
@@ -46,7 +46,7 @@ const sections = [
   {
     title: "Plan Ahead",
     body: [
-      "Plan Ahead is included with the normal $15 card service at no additional scheduling fee.",
+      "Plan Ahead is included with the handwritten card service at no additional scheduling fee.",
       "You may choose a mailing date at least 3 days in advance. The selected date is the date Mailing Memories intends to hand the card to USPS; it is not a guaranteed recipient delivery date.",
     ],
   },

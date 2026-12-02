@@ -1,3 +1,5 @@
+import FoldedCardLayout from "./FoldedCardLayout";
+import { cardDollars, countCardWords, MAX_MESSAGE_LENGTH, quoteCard } from "@shared/cardLayout";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "wouter";
@@ -130,6 +132,7 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
   signatureName: string;
   setSignatureName: (value: string) => void;
 }) {
+  const quote = quoteCard(insideMessage, signatureName);
   return (
     <div
       style={{
@@ -171,52 +174,25 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
           </div>
         </div>
 
-        <div>
-          <p style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.67rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(61,48,36,0.58)" }}>Open card — your message goes inside</p>
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              maxWidth: "670px",
-              margin: "0 auto",
-              aspectRatio: "10 / 7",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              background: "#fffdf8",
-              border: "1px solid rgba(88,68,48,0.16)",
-              borderRadius: "4px",
-              boxShadow: "var(--mm-shadow-paper)",
-              overflow: "hidden",
-              transform: "rotate(0.35deg)",
-            }}
-          >
-            <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: "1px", zIndex: 3, background: "rgba(78,59,40,0.12)", boxShadow: "-5px 0 10px rgba(75,55,35,0.05), 5px 0 10px rgba(75,55,35,0.04)" }} />
-            <div style={{ position: "relative", background: "linear-gradient(95deg, #fbf7ed 0%, #fffdf8 80%)" }}>
-              <div style={{ position: "absolute", inset: "22px", border: "1px solid rgba(61,48,36,0.045)", pointerEvents: "none" }} />
-              <div className="hidden sm:block" style={{ position: "absolute", left: "28px", bottom: "24px", fontFamily: "var(--font-serif)", fontSize: "0.74rem", fontStyle: "italic", color: "rgba(93,83,72,0.33)" }}>
-                left inside panel
-              </div>
-            </div>
-            <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "clamp(16px, 3vw, 28px)", background: "linear-gradient(90deg, #fffdf8 0%, #fcf7ec 100%)" }}>
-              <textarea
-                aria-label="Inside card message"
-                value={insideMessage}
-                onChange={(e) => setInsideMessage(e.target.value)}
-                placeholder="Write the message you want me to handwrite…"
-                style={{ flex: 1, width: "100%", minHeight: "165px", padding: "4px 4px 10px", resize: "none", outline: "none", border: "none", background: "transparent", fontFamily: "var(--font-handwriting)", fontSize: "clamp(1rem, 2.7vw, 1.28rem)", lineHeight: 1.55, color: "var(--mm-pen-blue)" }}
-              />
-              <div style={{ display: "flex", alignItems: "center", gap: "7px", borderTop: "1px solid rgba(47,75,116,0.10)", paddingTop: "9px" }}>
-                <span style={{ fontFamily: "var(--font-handwriting)", fontSize: "1.1rem", color: "var(--mm-pen-blue)" }}>—</span>
-                <input
-                  aria-label="Signature"
-                  value={signatureName}
-                  onChange={(e) => setSignatureName(e.target.value)}
-                  placeholder="Your signature"
-                  style={{ width: "100%", padding: "3px 0", background: "transparent", border: "none", outline: "none", fontFamily: "var(--font-handwriting)", fontSize: "clamp(1rem, 2.7vw, 1.25rem)", color: "var(--mm-pen-blue)" }}
-                />
-              </div>
-            </div>
-          </div>
+        <div className="min-w-0">
+          <label htmlFor="inside-card-message" className="mb-2 block text-sm font-semibold text-stone-700">Inside message</label>
+          <textarea
+            id="inside-card-message"
+            value={insideMessage}
+            onChange={(e) => setInsideMessage(e.target.value)}
+            maxLength={MAX_MESSAGE_LENGTH}
+            rows={6}
+            placeholder="Write the message you want me to handwrite…"
+            className="w-full resize-y rounded border border-stone-300 bg-[#fffdf8] p-3 text-base leading-relaxed"
+          />
+          <label htmlFor="card-signature" className="mt-2 block text-sm font-semibold text-stone-700">Signature</label>
+          <input id="card-signature" value={signatureName} onChange={(e) => setSignatureName(e.target.value)}
+            maxLength={500} placeholder="Your signature" className="mt-2 w-full rounded border border-stone-300 bg-[#fffdf8] p-3" />
+          <p role="status" className="mt-3 font-semibold text-stone-800">
+            {quote.wordCount} {quote.wordCount === 1 ? "word" : "words"} · {quote.inserts} {quote.inserts === 1 ? "insert" : "inserts"} · {cardDollars(quote.subtotal)}
+          </p>
+          <p className="mb-4 mt-1 text-xs text-stone-700">The inside message and signature count toward the 300 included words. Each additional 200 words or fewer adds a folded insert for $5.</p>
+          <FoldedCardLayout message={insideMessage} signature={signatureName} />
         </div>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2" style={{ marginTop: "20px", paddingTop: "15px", borderTop: "1px solid rgba(67,51,38,0.10)", fontFamily: "var(--font-sans)", fontSize: "0.76rem", color: "rgba(61,48,36,0.66)" }}>
@@ -384,7 +360,8 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
     finalizePaidOrder();
   }, [setLocation]);
 
-  const cardReady = insideMessage.trim().length > 0 && signatureName.trim().length > 0;
+  const quote = quoteCard(insideMessage, signatureName);
+  const cardReady = countCardWords(insideMessage) > 0 && insideMessage.length <= MAX_MESSAGE_LENGTH && signatureName.trim().length > 0;
   const envelopeReady = Boolean(recipientName.trim() && recipientAddress1.trim() && recipientCity.trim() && recipientState.trim() && recipientZip.trim() && returnName.trim() && returnAddress1.trim() && returnCity.trim() && returnState.trim() && returnZip.trim());
   const reviewReady = Boolean(contactEmail.trim() && reviewConfirmed);
 
@@ -403,7 +380,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
   ].filter(Boolean), [returnName, returnAddress1, returnAddress2, returnCity, returnState, returnZip]);
 
   async function handleCheckout() {
-    if (!reviewReady || isSubmitting) return;
+    if (!cardReady || !envelopeReady || !reviewReady || isSubmitting) return;
     setSubmitError("");
     setIsSubmitting(true);
 
@@ -424,7 +401,6 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
         state_region: recipientState.toUpperCase(),
         postal_code: recipientZip,
         country: "US",
-        amount_cents: 1500,
         currency: "usd",
         front_message: frontMessage,
         return_name: returnName,
@@ -439,7 +415,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
       const checkoutResponse = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contactEmail, order: pendingOrder }),
+        body: JSON.stringify({ contactEmail, order: pendingOrder, quotedSubtotal: quote.subtotal }),
       });
       const checkoutData = await checkoutResponse.json();
       if (!checkoutResponse.ok) throw new Error(checkoutData?.error || "Secure payment could not be started. Please try again.");
@@ -468,7 +444,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
               </p>
             </div>
             <div style={{ padding: "10px 14px", border: "1px solid rgba(36,51,41,0.13)", borderRadius: "8px", background: "#fffdf8", fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--mm-forest)", boxShadow: "0 6px 20px rgba(61,48,36,0.06)" }}>
-              <strong>$15</strong> · postage included · Stripe checkout
+              <strong>{cardDollars(quote.subtotal)}</strong> · postage included · Stripe checkout
             </div>
           </div>
         </div>
@@ -481,7 +457,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
           <AnimatePresence mode="wait">
             {currentStep === 1 && (
               <motion.div key="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24 }}>
-                <StepHeader eyebrow="Step 1" title="Write the card" body="The card below is your writing space. The front is optional. The inside message and your signature are required before you continue." />
+                <StepHeader eyebrow="Step 1" title="Write the card" body="Type your message and signature to see how the card will open. The front is optional." />
                 <CardWorkspace frontMessage={frontMessage} setFrontMessage={setFrontMessage} insideMessage={insideMessage} setInsideMessage={setInsideMessage} signatureName={signatureName} setSignatureName={setSignatureName} />
                 <div className="flex flex-wrap items-center justify-between gap-4" style={{ marginTop: "26px" }}>
                   <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: cardReady ? "var(--mm-forest)" : "var(--mm-ink-muted)" }}>
@@ -536,7 +512,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
 
             {currentStep === 3 && (
               <motion.div key="review" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24 }}>
-                <StepHeader eyebrow="Step 3" title="One last look" body="Check the exact message and addresses before payment. Nothing is handwritten until Stripe confirms the $15 payment." />
+                <StepHeader eyebrow="Step 3" title="One last look" body="Check the exact message and addresses before payment. Nothing is handwritten until Stripe confirms your payment." />
                 <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.72fr] gap-7 items-start">
                   <div className="flex flex-col gap-4">
                     <div style={{ padding: "22px", border: "1px solid var(--mm-line)", borderRadius: "10px", background: "#fffdf8" }}>
@@ -557,8 +533,8 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
 
                   <div style={{ padding: "24px", border: "1px solid rgba(36,51,41,0.14)", borderRadius: "12px", background: "rgba(238,231,220,0.62)", boxShadow: "0 14px 32px rgba(61,48,36,0.06)" }}>
                     <div className="flex items-baseline justify-between gap-4" style={{ paddingBottom: "18px", borderBottom: "1px solid rgba(36,51,41,0.12)" }}>
-                      <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem", color: "var(--mm-forest)" }}>Handwritten card</span>
-                      <strong style={{ fontFamily: "var(--font-sans)", fontSize: "1.05rem", color: "var(--mm-forest)" }}>$15</strong>
+                      <span style={{ fontFamily: "var(--font-serif)", fontSize: "1.1rem", color: "var(--mm-forest)" }}>{quote.inserts ? `Card + ${quote.inserts} folded ${quote.inserts === 1 ? "insert" : "inserts"}` : "Handwritten card"}</span>
+                      <strong style={{ fontFamily: "var(--font-sans)", fontSize: "1.05rem", color: "var(--mm-forest)" }}>{cardDollars(quote.subtotal)}</strong>
                     </div>
                     <ul style={{ margin: "18px 0 22px", paddingLeft: "18px", fontFamily: "var(--font-sans)", fontSize: "0.8rem", lineHeight: 1.8, color: "var(--mm-ink-soft)" }}>
                       <li>Folded cardstock card</li>
@@ -579,7 +555,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
 
                     <button
                       type="button"
-                      disabled={!reviewReady || isSubmitting}
+                      disabled={!cardReady || !envelopeReady || !reviewReady || isSubmitting}
                       onClick={handleCheckout}
                       style={{ width: "100%", minHeight: "52px", marginTop: "20px", border: "none", borderRadius: "7px", background: !reviewReady || isSubmitting ? "rgba(36,51,41,0.28)" : "var(--mm-forest)", color: "#fffaf3", fontFamily: "var(--font-sans)", fontSize: "0.88rem", fontWeight: 700, cursor: !reviewReady || isSubmitting ? "not-allowed" : "pointer" }}
                     >

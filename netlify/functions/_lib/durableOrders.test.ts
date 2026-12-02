@@ -70,3 +70,22 @@ describe("durable checkout", () => {
     expect(await confirmOrder({ ...session, amount_total: 0, payment_status: "no_payment_required" })).toEqual({ id, amountPaidCents: 0 });
   });
 });
+
+describe("word-priced payment verification", () => {
+  const pricedSession = { ...session, metadata: { ...session.metadata, orderFlow: "durable-v2" } };
+  const row = { id, status: "pending_payment", stripe_checkout_session_id: session.id,
+    message_text: Array(300).fill("word").join(" "), signature_name: "Sender" };
+
+  it("verifies one $5 insert, including an eligible promotion", async () => {
+    const fetch = mockDb([[row], [{ id }]]);
+    await expect(confirmOrder({ ...pricedSession, amount_subtotal: 2000, amount_total: 1800 }))
+      .resolves.toEqual({ id, amountPaidCents: 1800 });
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toMatchObject({ amount_cents: 1800 });
+  });
+
+  it("does not accept a $15 session for a $20 saved order", async () => {
+    const fetch = mockDb([[row]]);
+    await expect(confirmOrder(pricedSession)).rejects.toMatchObject({ status: 402 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
