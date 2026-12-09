@@ -143,7 +143,27 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
         boxShadow: "inset 0 1px 0 rgba(255,255,255,0.55)",
       }}
     >
-      <div className="grid grid-cols-1 xl:grid-cols-[0.72fr_1.28fr] gap-7 items-center">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.28fr_0.72fr] gap-7 items-start">
+        <div className="min-w-0">
+          <label htmlFor="inside-card-message" className="mb-2 block text-sm font-semibold text-stone-700">Inside message</label>
+          <textarea
+            id="inside-card-message"
+            value={insideMessage}
+            onChange={(e) => setInsideMessage(e.target.value)}
+            maxLength={MAX_MESSAGE_LENGTH}
+            rows={6}
+            placeholder="Write the message you want me to handwrite…"
+            className="w-full resize-y rounded border border-stone-300 bg-[#fffdf8] p-3 text-base leading-relaxed"
+          />
+          <label htmlFor="card-signature" className="mt-2 block text-sm font-semibold text-stone-700">Signature</label>
+          <input id="card-signature" value={signatureName} onChange={(e) => setSignatureName(e.target.value)}
+            maxLength={500} placeholder="Your signature" className="mt-2 w-full rounded border border-stone-300 bg-[#fffdf8] p-3" />
+          <p role="status" className="mt-3 font-semibold text-stone-800">
+            {quote.wordCount} {quote.wordCount === 1 ? "word" : "words"} · {quote.inserts} {quote.inserts === 1 ? "insert" : "inserts"} · {cardDollars(quote.subtotal)}
+          </p>
+          <p className="mb-4 mt-1 text-xs text-stone-700">The inside message and signature count toward the 300 included words. Each additional 200 words or fewer adds a folded insert for $5.</p>
+          <FoldedCardLayout message={insideMessage} signature={signatureName} />
+        </div>
         <div>
           <p style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.67rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(61,48,36,0.58)" }}>Front of folded card</p>
           <div
@@ -174,26 +194,6 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
           </div>
         </div>
 
-        <div className="min-w-0">
-          <label htmlFor="inside-card-message" className="mb-2 block text-sm font-semibold text-stone-700">Inside message</label>
-          <textarea
-            id="inside-card-message"
-            value={insideMessage}
-            onChange={(e) => setInsideMessage(e.target.value)}
-            maxLength={MAX_MESSAGE_LENGTH}
-            rows={6}
-            placeholder="Write the message you want me to handwrite…"
-            className="w-full resize-y rounded border border-stone-300 bg-[#fffdf8] p-3 text-base leading-relaxed"
-          />
-          <label htmlFor="card-signature" className="mt-2 block text-sm font-semibold text-stone-700">Signature</label>
-          <input id="card-signature" value={signatureName} onChange={(e) => setSignatureName(e.target.value)}
-            maxLength={500} placeholder="Your signature" className="mt-2 w-full rounded border border-stone-300 bg-[#fffdf8] p-3" />
-          <p role="status" className="mt-3 font-semibold text-stone-800">
-            {quote.wordCount} {quote.wordCount === 1 ? "word" : "words"} · {quote.inserts} {quote.inserts === 1 ? "insert" : "inserts"} · {cardDollars(quote.subtotal)}
-          </p>
-          <p className="mb-4 mt-1 text-xs text-stone-700">The inside message and signature count toward the 300 included words. Each additional 200 words or fewer adds a folded insert for $5.</p>
-          <FoldedCardLayout message={insideMessage} signature={signatureName} />
-        </div>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2" style={{ marginTop: "20px", paddingTop: "15px", borderTop: "1px solid rgba(67,51,38,0.10)", fontFamily: "var(--font-sans)", fontSize: "0.76rem", color: "rgba(61,48,36,0.66)" }}>
         <span>Folded cardstock</span><span>•</span><span>Handwritten by me</span><span>•</span><span>Blue ink</span><span>•</span><span>Front message optional</span>
