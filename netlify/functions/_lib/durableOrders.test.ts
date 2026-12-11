@@ -31,6 +31,20 @@ describe("durable checkout", () => {
     expect(pendingOrder({ ...order, status: "paid", amount_cents: 1, id: "wrong" }, order.sender_email, id))
       .toMatchObject({ id, status: "pending_payment", amount_cents: 0, state_region: "ND" });
   });
+  it.each([["portrait", "black"], ["landscape", "blue"]])(
+    "stores %s and %s without changing the price", (orientation, ink) => {
+      expect(pendingOrder({ ...order, card_orientation: orientation, card_ink_color: ink }, order.sender_email, id))
+        .toMatchObject({ card_orientation: orientation, card_ink_color: ink, amount_cents: 0 });
+    },
+  );
+  it("keeps older callers compatible and rejects unsupported or partial preferences", () => {
+    const saved = pendingOrder(order, order.sender_email, id);
+    expect(saved).not.toHaveProperty("card_orientation");
+    expect(saved).not.toHaveProperty("card_ink_color");
+    expect(() => pendingOrder({ ...order, card_orientation: "square", card_ink_color: "blue" }, order.sender_email, id)).toThrow();
+    expect(() => pendingOrder({ ...order, card_orientation: "portrait", card_ink_color: "red" }, order.sender_email, id)).toThrow();
+    expect(() => pendingOrder({ ...order, card_orientation: "portrait" }, order.sender_email, id)).toThrow();
+  });
   it("rejects incomplete and mismatched contact data", () => {
     expect(() => pendingOrder({ ...order, message_text: "" }, order.sender_email, id)).toThrow();
     expect(() => pendingOrder(order, "other@example.com", id)).toThrow();
@@ -68,5 +82,24 @@ describe("durable checkout", () => {
   it("accepts a valid 100 percent discount", async () => {
     mockDb([[{ id, status: "pending_payment", stripe_checkout_session_id: session.id }], [{ id }]]);
     expect(await confirmOrder({ ...session, amount_total: 0, payment_status: "no_payment_required" })).toEqual({ id, amountPaidCents: 0 });
+  });
+});
+
+describe("word-priced payment verification", () => {
+  const pricedSession = { ...session, metadata: { ...session.metadata, orderFlow: "durable-v2" } };
+  const row = { id, status: "pending_payment", stripe_checkout_session_id: session.id,
+    message_text: Array(300).fill("word").join(" "), signature_name: "Sender" };
+
+  it("verifies one $5 insert, including an eligible promotion", async () => {
+    const fetch = mockDb([[row], [{ id }]]);
+    await expect(confirmOrder({ ...pricedSession, amount_subtotal: 2000, amount_total: 1800 }))
+      .resolves.toEqual({ id, amountPaidCents: 1800 });
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).toMatchObject({ amount_cents: 1800 });
+  });
+
+  it("does not accept a $15 session for a $20 saved order", async () => {
+    const fetch = mockDb([[row]]);
+    await expect(confirmOrder(pricedSession)).rejects.toMatchObject({ status: 402 });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

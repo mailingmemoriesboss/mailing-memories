@@ -55,7 +55,7 @@ function Hero() {
                 color: "var(--mm-burgundy)",
               }}
             >
-              Handwritten card service · $15
+              Handwritten card service · from $15
             </p>
           </FadeIn>
 
@@ -94,7 +94,7 @@ function Hero() {
           <FadeIn delay={0.15}>
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
               <Link href="/send" className="inline-flex items-center justify-center" style={primaryButton}>
-                Send a Card — $15
+                Send a Card — from $15
               </Link>
               <Link href="/messages" className="inline-flex items-center justify-center" style={secondaryButton}>
                 I need help with the words
@@ -331,7 +331,7 @@ function WhatYouReceive() {
                 color: "var(--mm-ink-soft)",
               }}
             >
-              Mailing Memories is intentionally simple. You provide the words and mailing details; I handle the physical follow-through.
+              Your $15 card includes up to 300 words inside. Need more room? Each smaller folded insert holds up to 200 more words for $5.
             </p>
           </FadeIn>
 
@@ -518,7 +518,7 @@ function FinalCTA() {
       <div className="max-w-[780px] mx-auto text-center">
         <FadeIn>
           <p style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--mm-burgundy)" }}>
-            $15 · postage included
+            From $15 · postage included
           </p>
           <h2 style={{ margin: "0 0 18px", fontFamily: "var(--font-serif)", fontSize: "clamp(2.35rem, 6vw, 4.2rem)", fontWeight: 600, lineHeight: 1.04, color: "var(--mm-forest)" }}>
             Send the message you keep meaning to send.
@@ -527,7 +527,7 @@ function FinalCTA() {
             Write it now. I’ll handle the handwriting, envelope, postage, and mailing.
           </p>
           <Link href="/send" className="inline-flex items-center justify-center" style={primaryButton}>
-            Start Your Card — $15
+            Start Your Card — from $15
           </Link>
         </FadeIn>
       </div>
