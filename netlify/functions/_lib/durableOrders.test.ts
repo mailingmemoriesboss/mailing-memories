@@ -31,6 +31,20 @@ describe("durable checkout", () => {
     expect(pendingOrder({ ...order, status: "paid", amount_cents: 1, id: "wrong" }, order.sender_email, id))
       .toMatchObject({ id, status: "pending_payment", amount_cents: 0, state_region: "ND" });
   });
+  it.each([["portrait", "black"], ["landscape", "blue"]])(
+    "stores %s and %s without changing the price", (orientation, ink) => {
+      expect(pendingOrder({ ...order, card_orientation: orientation, card_ink_color: ink }, order.sender_email, id))
+        .toMatchObject({ card_orientation: orientation, card_ink_color: ink, amount_cents: 0 });
+    },
+  );
+  it("keeps older callers compatible and rejects unsupported or partial preferences", () => {
+    const saved = pendingOrder(order, order.sender_email, id);
+    expect(saved).not.toHaveProperty("card_orientation");
+    expect(saved).not.toHaveProperty("card_ink_color");
+    expect(() => pendingOrder({ ...order, card_orientation: "square", card_ink_color: "blue" }, order.sender_email, id)).toThrow();
+    expect(() => pendingOrder({ ...order, card_orientation: "portrait", card_ink_color: "red" }, order.sender_email, id)).toThrow();
+    expect(() => pendingOrder({ ...order, card_orientation: "portrait" }, order.sender_email, id)).toThrow();
+  });
   it("rejects incomplete and mismatched contact data", () => {
     expect(() => pendingOrder({ ...order, message_text: "" }, order.sender_email, id)).toThrow();
     expect(() => pendingOrder(order, "other@example.com", id)).toThrow();

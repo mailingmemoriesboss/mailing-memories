@@ -1,3 +1,4 @@
+import { isCardOrientation, isCardInkColor } from "../../../shared/cardStyle";
 import { BASE_CARD_CENTS, countCardWords, MAX_MESSAGE_LENGTH, quoteCard } from "../../../shared/cardLayout";
 import type Stripe from "stripe";
 
@@ -38,6 +39,12 @@ export function pendingOrder(value: unknown, contactEmail: unknown, id: string) 
       throw new OrderError(400, "Invalid order details.");
     }
     out[key] = typeof v === "string" ? v.trim() || null : null;
+  }
+  if (input.card_orientation != null || input.card_ink_color != null) {
+    if (!isCardOrientation(input.card_orientation)) throw new OrderError(400, "Choose portrait or landscape.");
+    if (!isCardInkColor(input.card_ink_color)) throw new OrderError(400, "Choose blue or black ink.");
+    out.card_orientation = input.card_orientation;
+    out.card_ink_color = input.card_ink_color;
   }
   if (typeof contactEmail !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()) ||
       contactEmail.trim().toLowerCase() !== String(out.sender_email).toLowerCase()) {

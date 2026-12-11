@@ -1,3 +1,6 @@
+import { CARD_ORIENTATIONS, CARD_INK_COLORS, type CardOrientation, type CardInkColor,
+  DEFAULT_ORIENTATION, DEFAULT_INK_COLOR, isCardOrientation, isCardInkColor,
+  inkPreviewColor, cardStyleLabel } from "@shared/cardStyle";
 import FoldedCardLayout from "./FoldedCardLayout";
 import { cardDollars, countCardWords, MAX_MESSAGE_LENGTH, quoteCard } from "@shared/cardLayout";
 import { useEffect, useMemo, useState } from "react";
@@ -124,13 +127,17 @@ function Progress({ currentStep, onStep }: { currentStep: number; onStep: (step:
   );
 }
 
-function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInsideMessage, signatureName, setSignatureName }: {
+function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInsideMessage, signatureName, setSignatureName, orientation, setOrientation, inkColor, setInkColor }: {
   frontMessage: string;
   setFrontMessage: (value: string) => void;
   insideMessage: string;
   setInsideMessage: (value: string) => void;
   signatureName: string;
   setSignatureName: (value: string) => void;
+  orientation: CardOrientation;
+  setOrientation: (value: CardOrientation) => void;
+  inkColor: CardInkColor;
+  setInkColor: (value: CardInkColor) => void;
 }) {
   const quote = quoteCard(insideMessage, signatureName);
   return (
@@ -162,14 +169,38 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
             {quote.wordCount} {quote.wordCount === 1 ? "word" : "words"} · {quote.inserts} {quote.inserts === 1 ? "insert" : "inserts"} · {cardDollars(quote.subtotal)}
           </p>
           <p className="mb-4 mt-1 text-xs text-stone-700">The inside message and signature count toward the 300 included words. Each additional 200 words or fewer adds a folded insert for $5.</p>
-          <FoldedCardLayout message={insideMessage} signature={signatureName} />
+          <div className="mb-4 flex flex-wrap gap-x-6 gap-y-3 text-sm text-stone-800">
+            <fieldset>
+              <legend className="mb-1 font-semibold">Card orientation</legend>
+              <div className="flex flex-wrap gap-x-3">
+                {CARD_ORIENTATIONS.map(choice => (
+                  <label key={choice} className="inline-flex min-h-9 items-center gap-2 capitalize">
+                    <input type="radio" name="card-orientation" checked={orientation === choice} onChange={() => setOrientation(choice)} />
+                    {choice}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-1 font-semibold">Ink color</legend>
+              <div className="flex flex-wrap gap-x-3">
+                {CARD_INK_COLORS.map(choice => (
+                  <label key={choice} className="inline-flex min-h-9 items-center gap-2 capitalize">
+                    <input type="radio" name="card-ink-color" checked={inkColor === choice} onChange={() => setInkColor(choice)} />
+                    {choice}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <FoldedCardLayout message={insideMessage} signature={signatureName} orientation={orientation} inkColor={inkColor} />
         </div>
         <div>
           <p style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.67rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(61,48,36,0.58)" }}>Front of folded card</p>
           <div
             style={{
               position: "relative",
-              aspectRatio: "5 / 7",
+              aspectRatio: orientation === "portrait" ? "5 / 7" : "7 / 5",
               maxWidth: "270px",
               margin: "0 auto",
               background: "linear-gradient(100deg, #fbf7ec 0%, #fffdf8 52%, #f5eedf 100%)",
@@ -181,14 +212,14 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
             }}
           >
             <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "8px", background: "linear-gradient(to right, rgba(90,67,43,0.10), rgba(255,255,255,0))" }} />
-            <div style={{ height: "100%", display: "grid", placeItems: "center", padding: "24px" }}>
+            <div style={{ height: "100%", display: "grid", placeItems: "center", padding: "clamp(10px, 4vw, 24px)" }}>
               <textarea
                 aria-label="Front of card message"
                 value={frontMessage}
                 onChange={(e) => setFrontMessage(e.target.value)}
                 placeholder="Optional front message"
                 maxLength={120}
-                style={{ width: "100%", minHeight: "120px", padding: "12px", resize: "none", outline: "none", border: "1px dashed rgba(47,75,116,0.25)", borderRadius: "8px", background: "rgba(255,255,255,0.18)", fontFamily: "var(--font-handwriting)", fontSize: "clamp(1.35rem, 4vw, 1.75rem)", lineHeight: 1.35, textAlign: "center", color: "var(--mm-pen-blue)" }}
+                style={{ width: "100%", height: "100%", minHeight: "0", padding: "8px", resize: "none", outline: "none", border: "1px dashed rgba(47,75,116,0.25)", borderRadius: "8px", background: "rgba(255,255,255,0.18)", fontFamily: "var(--font-handwriting)", fontSize: "clamp(1.35rem, 4vw, 1.75rem)", lineHeight: 1.35, textAlign: "center", color: inkPreviewColor(inkColor) }}
               />
             </div>
           </div>
@@ -196,7 +227,7 @@ function CardWorkspace({ frontMessage, setFrontMessage, insideMessage, setInside
 
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2" style={{ marginTop: "20px", paddingTop: "15px", borderTop: "1px solid rgba(67,51,38,0.10)", fontFamily: "var(--font-sans)", fontSize: "0.76rem", color: "rgba(61,48,36,0.66)" }}>
-        <span>Folded cardstock</span><span>•</span><span>Handwritten by me</span><span>•</span><span>Blue ink</span><span>•</span><span>Front message optional</span>
+        <span>Folded cardstock</span><span>•</span><span>Handwritten by me</span><span>•</span><span>{inkColor === "black" ? "Black ink" : "Blue ink"}</span><span>•</span><span>Front message optional</span>
       </div>
     </div>
   );
@@ -245,6 +276,8 @@ export default function SendCardPreview() {
   const [frontMessage, setFrontMessage] = useState("");
   const [insideMessage, setInsideMessage] = useState("");
   const [signatureName, setSignatureName] = useState("");
+  const [orientation, setOrientation] = useState<CardOrientation>(DEFAULT_ORIENTATION);
+  const [inkColor, setInkColor] = useState<CardInkColor>(DEFAULT_INK_COLOR);
   const [mailingDate, setMailingDate] = useState("");
 
   const [recipientName, setRecipientName] = useState("");
@@ -289,6 +322,8 @@ export default function SendCardPreview() {
             setFrontMessage(order.front_message || "");
             setInsideMessage(order.message_text || "");
             setSignatureName(order.signature_name || "");
+            setOrientation(isCardOrientation(order.card_orientation) ? order.card_orientation : DEFAULT_ORIENTATION);
+            setInkColor(isCardInkColor(order.card_ink_color) ? order.card_ink_color : DEFAULT_INK_COLOR);
             setRecipientName(order.recipient_name || "");
             setRecipientAddress1(order.address_line1 || "");
             setRecipientAddress2(order.address_line2 || "");
@@ -403,6 +438,8 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
         country: "US",
         currency: "usd",
         front_message: frontMessage,
+        card_orientation: orientation,
+        card_ink_color: inkColor,
         return_name: returnName,
         return_address_line1: returnAddress1,
         return_address_line2: returnAddress2 || null,
@@ -458,7 +495,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
             {currentStep === 1 && (
               <motion.div key="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.24 }}>
                 <StepHeader eyebrow="Step 1" title="Write the card" body="Type your message and signature to see how the card will open. The front is optional." />
-                <CardWorkspace frontMessage={frontMessage} setFrontMessage={setFrontMessage} insideMessage={insideMessage} setInsideMessage={setInsideMessage} signatureName={signatureName} setSignatureName={setSignatureName} />
+                <CardWorkspace frontMessage={frontMessage} setFrontMessage={setFrontMessage} insideMessage={insideMessage} setInsideMessage={setInsideMessage} signatureName={signatureName} setSignatureName={setSignatureName} orientation={orientation} setOrientation={setOrientation} inkColor={inkColor} setInkColor={setInkColor} />
                 <div className="flex flex-wrap items-center justify-between gap-4" style={{ marginTop: "26px" }}>
                   <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.78rem", color: cardReady ? "var(--mm-forest)" : "var(--mm-ink-muted)" }}>
                     {cardReady ? "Card message ready." : "Add an inside message and signature to continue."}
@@ -517,9 +554,9 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
                   <div className="flex flex-col gap-4">
                     <div style={{ padding: "22px", border: "1px solid var(--mm-line)", borderRadius: "10px", background: "#fffdf8" }}>
                       <p style={labelStyle}>Card</p>
-                      {frontMessage && <p style={{ margin: "0 0 12px", fontFamily: "var(--font-handwriting)", fontSize: "1.2rem", color: "var(--mm-pen-blue)" }}>{frontMessage}</p>}
-                      <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.88rem", lineHeight: 1.7, color: "var(--mm-ink-soft)", whiteSpace: "pre-wrap" }}>{insideMessage}</p>
-                      <p style={{ margin: "10px 0 0", fontFamily: "var(--font-handwriting)", fontSize: "1rem", color: "var(--mm-pen-blue)" }}>— {signatureName}</p>
+                      <p className="mb-3 text-sm font-medium text-stone-800">{cardStyleLabel(orientation, inkColor)}</p>
+                      {frontMessage && <p style={{ margin: "0 0 12px", fontFamily: "var(--font-handwriting)", fontSize: "1.2rem", color: inkPreviewColor(inkColor), whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{frontMessage}</p>}
+                      <FoldedCardLayout message={insideMessage} signature={signatureName} orientation={orientation} inkColor={inkColor} />
                     </div>
                     <div style={{ padding: "22px", border: "1px solid var(--mm-line)", borderRadius: "10px", background: "#fffdf8" }}>
                       <p style={labelStyle}>Envelope</p>
