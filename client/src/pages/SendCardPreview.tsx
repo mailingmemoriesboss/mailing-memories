@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "wouter";
 import { PageShell } from "@/components/Layout";
+import { getOrderAttribution } from "@/lib/orderAttribution";
 
 const STEPS = [
   { num: 1, label: "Write the card" },
@@ -439,7 +440,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
       const checkoutResponse = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contactEmail, order: pendingOrder }),
+        body: JSON.stringify({ contactEmail, order: pendingOrder, attribution: getOrderAttribution() }),
       });
       const checkoutData = await checkoutResponse.json();
       if (!checkoutResponse.ok) throw new Error(checkoutData?.error || "Secure payment could not be started. Please try again.");
