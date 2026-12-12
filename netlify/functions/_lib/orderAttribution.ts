@@ -7,6 +7,7 @@ const clean = (input: unknown, maxLength: number) =>
 export function attributionMetadata(input: unknown): Record<string, string> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const a = input as Record<string, unknown>;
+  if (![a.source, a.medium, a.campaign, a.landingPath].some((v) => typeof v === "string" && v.trim())) return {};
   const fields: [string, unknown, number][] = [
     ["acqSource", a.source, 80],
     ["acqMedium", a.medium, 60],
