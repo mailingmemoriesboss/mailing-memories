@@ -1,4 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
+import { useEffect } from "react";
+import { captureOrderAttribution } from "./lib/orderAttribution";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -35,6 +37,7 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => { captureOrderAttribution(); }, []);
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
