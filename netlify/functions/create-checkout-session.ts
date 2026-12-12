@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { attributionMetadata } from "./_lib/orderAttribution";
 import { db, json, OrderError, pendingOrder } from "./_lib/durableOrders";
 
 export default async (req: Request) => {
@@ -16,7 +17,7 @@ export default async (req: Request) => {
     // The order must exist before a checkout URL is ever returned.
     const saved = await db("", "POST", row);
     if (saved[0]?.id !== id) throw new OrderError(503, "Unable to save your order.");
-    const metadata = { orderId: id, checkoutReference: id, orderFlow: "durable-v1" };
+    const metadata = { orderId: id, checkoutReference: id, orderFlow: "durable-v1", ...attributionMetadata(body?.attribution) };
     const session = await stripe.checkout.sessions.create({
       mode: "payment", payment_method_types: ["card"], allow_promotion_codes: true,
       line_items: [{ price, quantity: 1 }], customer_email: body.contactEmail.trim(),
