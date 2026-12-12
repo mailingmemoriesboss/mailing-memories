@@ -57,6 +57,7 @@ const sections = [
       "The default retention period for sensitive order content is 30 days after the order is marked mailed or closed. After that period, message text and recipient/return-address details are removed or anonymized unless an active customer issue requires temporary continued retention.",
       "Only the minimum non-message business and transaction records needed for bookkeeping, payment reconciliation, fraud prevention, or legal and tax obligations are retained beyond that sensitive-data window.",
       "Customer message or address content is not placed into marketing datasets.",
+      "To understand how customers find us, checkout may record a limited referral source, campaign label, referring website hostname, and entry page with the payment record. We do not include full referral URLs, message text, or mailing addresses in those attribution tags.",
     ],
   },
 ];
