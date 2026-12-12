@@ -11,7 +11,7 @@ export function attributionMetadata(input: unknown): Record<string, string> {
     ["acqSource", a.source, 80],
     ["acqMedium", a.medium, 60],
     ["acqCampaign", a.campaign, 80],
-    ["acqReferrer", a.referrerHost, 100],
+    ["acqReferrer", typeof a.referrerHost === "string" && /^[a-z0-9.-]{1,100}$/i.test(a.referrerHost) ? a.referrerHost : "none", 100],
     ["acqLanding", a.landingPath, 120],
   ];
   return Object.fromEntries(fields.map(([key, value, max]) => [key, clean(value, max)]).filter(([, value]) => value));
