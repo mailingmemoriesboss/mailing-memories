@@ -1,3 +1,4 @@
+import { CERTIFIED_MAIL_CENTS, withCertifiedMail } from "@shared/certifiedMail";
 import { CARD_ORIENTATIONS, CARD_INK_COLORS, type CardOrientation, type CardInkColor,
   DEFAULT_ORIENTATION, DEFAULT_INK_COLOR, isCardOrientation, isCardInkColor,
   inkPreviewColor, cardStyleLabel } from "@shared/cardStyle";
@@ -294,6 +295,7 @@ export default function SendCardPreview() {
   const [returnState, setReturnState] = useState("");
   const [returnZip, setReturnZip] = useState("");
 
+  const [certifiedMail, setCertifiedMail] = useState(false);
   const [contactEmail, setContactEmail] = useState("");
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -336,6 +338,7 @@ export default function SendCardPreview() {
             setReturnCity(order.return_city || "");
             setReturnState(order.return_state || "");
             setReturnZip(order.return_postal_code || "");
+            setCertifiedMail(order.certified_mail === true);
             setContactEmail(order.sender_email || "");
             setMailingDate(order.requested_ship_date || "");
             setReviewConfirmed(true);
@@ -396,6 +399,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
   }, [setLocation]);
 
   const quote = quoteCard(insideMessage, signatureName);
+  const orderSubtotal = withCertifiedMail(quote.subtotal, certifiedMail);
   const cardReady = countCardWords(insideMessage) > 0 && insideMessage.length <= MAX_MESSAGE_LENGTH && signatureName.trim().length > 0;
   const envelopeReady = Boolean(recipientName.trim() && recipientAddress1.trim() && recipientCity.trim() && recipientState.trim() && recipientZip.trim() && returnName.trim() && returnAddress1.trim() && returnCity.trim() && returnState.trim() && returnZip.trim());
   const reviewReady = Boolean(contactEmail.trim() && reviewConfirmed);
@@ -440,6 +444,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
         front_message: frontMessage,
         card_orientation: orientation,
         card_ink_color: inkColor,
+        certified_mail: certifiedMail,
         return_name: returnName,
         return_address_line1: returnAddress1,
         return_address_line2: returnAddress2 || null,
@@ -452,7 +457,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
       const checkoutResponse = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contactEmail, order: pendingOrder, quotedSubtotal: quote.subtotal }),
+        body: JSON.stringify({ contactEmail, order: pendingOrder, quotedSubtotal: orderSubtotal }),
       });
       const checkoutData = await checkoutResponse.json();
       if (!checkoutResponse.ok) throw new Error(checkoutData?.error || "Secure payment could not be started. Please try again.");
@@ -481,7 +486,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
               </p>
             </div>
             <div style={{ padding: "10px 14px", border: "1px solid rgba(36,51,41,0.13)", borderRadius: "8px", background: "#fffdf8", fontFamily: "var(--font-sans)", fontSize: "0.8rem", color: "var(--mm-forest)", boxShadow: "0 6px 20px rgba(61,48,36,0.06)" }}>
-              <strong>{cardDollars(quote.subtotal)}</strong> · postage included · Stripe checkout
+              <strong>{cardDollars(orderSubtotal)}</strong> · postage included · Stripe checkout
             </div>
           </div>
         </div>
@@ -511,6 +516,11 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
                 <div className="grid grid-cols-1 xl:grid-cols-[1.05fr_0.95fr] gap-8 items-start">
                   <EnvelopePreview recipient={recipientLines} returnAddress={returnLines} />
                   <div style={{ padding: "22px", border: "1px solid var(--mm-line)", borderRadius: "12px", background: "rgba(255,253,248,0.7)", boxShadow: "0 12px 30px rgba(61,48,36,0.05)" }}>
+                    <label className="mb-5 flex items-start gap-3 rounded-lg border border-stone-300 bg-[#fffdf8] p-3 text-sm text-stone-800">
+                      <input className="mt-1" type="checkbox" checked={certifiedMail} onChange={e => setCertifiedMail(e.target.checked)} />
+                      <span><strong>USPS Certified Mail (+{cardDollars(CERTIFIED_MAIL_CENTS)})</strong><br />
+                        Optional tracking and proof of mailing for this envelope. Regular U.S. postage is included either way.</span>
+                    </label>
                     <div style={{ marginBottom: "24px" }}>
                       <p style={{ margin: "0 0 12px", fontFamily: "var(--font-serif)", fontSize: "1.15rem", fontWeight: 600, color: "var(--mm-forest)" }}>Recipient</p>
                       <div className="flex flex-col gap-3">
@@ -579,6 +589,9 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
                       <li>Envelope and U.S. postage included</li>
                       <li>{mailingDate ? "Mailed on your selected date" : "Mailed within 1–2 business days"}</li>
                     </ul>
+
+                    {certifiedMail && <p className="mb-3 text-sm">USPS Certified Mail: {cardDollars(CERTIFIED_MAIL_CENTS)}</p>}
+                    <p className="mb-4 font-semibold" aria-live="polite">Total: {cardDollars(orderSubtotal)}</p>
 
                     <label style={labelStyle}>Contact email</label>
                     <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="you@example.com" style={fieldStyle} />

@@ -1,3 +1,4 @@
+import { withCertifiedMail } from "../../../shared/certifiedMail";
 import { isCardOrientation, isCardInkColor } from "../../../shared/cardStyle";
 import { BASE_CARD_CENTS, countCardWords, MAX_MESSAGE_LENGTH, quoteCard } from "../../../shared/cardLayout";
 import type Stripe from "stripe";
@@ -40,6 +41,10 @@ export function pendingOrder(value: unknown, contactEmail: unknown, id: string) 
     }
     out[key] = typeof v === "string" ? v.trim() || null : null;
   }
+  if (input.certified_mail !== undefined && typeof input.certified_mail !== "boolean") {
+    throw new OrderError(400, "Certified Mail must be selected once or left unchecked.");
+  }
+  if (input.certified_mail === true) out.certified_mail = true;
   if (input.card_orientation != null || input.card_ink_color != null) {
     if (!isCardOrientation(input.card_orientation)) throw new OrderError(400, "Choose portrait or landscape.");
     if (!isCardInkColor(input.card_ink_color)) throw new OrderError(400, "Choose blue or black ink.");
@@ -75,6 +80,10 @@ export async function db(query: string, method = "GET", body?: object): Promise<
   return await res.json();
 }
 
+export function isDurableOrderFlow(flow: unknown): flow is "durable-v1" | "durable-v2" | "durable-v3" {
+  return flow === "durable-v1" || flow === "durable-v2" || flow === "durable-v3";
+}
+
 export async function confirmOrder(session: Stripe.Checkout.Session) {
   const total = session.amount_total;
   const subtotal = session.amount_subtotal;
@@ -86,7 +95,7 @@ export async function confirmOrder(session: Stripe.Checkout.Session) {
   }
   const id = session.metadata?.orderId;
   const flow = session.metadata?.orderFlow;
-  if ((flow !== "durable-v1" && flow !== "durable-v2") || !id ||
+  if (!isDurableOrderFlow(flow) || !id ||
       !/^[0-9a-f-]{36}$/i.test(id) || session.client_reference_id !== id) {
     throw new OrderError(409, "This payment requires order reconciliation.");
   }
@@ -94,15 +103,15 @@ export async function confirmOrder(session: Stripe.Checkout.Session) {
     throw new OrderError(402, "Payment is not verified.");
   }
   const query = "?id=eq." + encodeURIComponent(id);
-  const rows = await db(query + "&select=id,status,stripe_checkout_session_id,paid_at,amount_cents,message_text,signature_name");
+  const rows = await db(query + "&select=id,status,stripe_checkout_session_id,paid_at,amount_cents,message_text,signature_name" + (flow === "durable-v3" ? ",certified_mail" : ""));
   const row = rows[0];
   if (!row || row.stripe_checkout_session_id !== session.id) {
     throw new OrderError(409, "Payment could not be matched to its saved order.");
   }
   if (row.paid_at && row.amount_cents === total) return { id: row.id, amountPaidCents: total };
-  if (flow === "durable-v2" &&
-      (typeof row.message_text !== "string" ||
-       subtotal !== quoteCard(row.message_text, String(row.signature_name ?? "")).subtotal)) {
+  if (flow !== "durable-v1" &&
+      (typeof row.message_text !== "string" || (flow === "durable-v3" && row.certified_mail !== true) ||
+       subtotal !== withCertifiedMail(quoteCard(row.message_text, String(row.signature_name ?? "")).subtotal, flow === "durable-v3"))) {
     throw new OrderError(402, "Payment is not verified.");
   }
   if (row.status !== "pending_payment") throw new OrderError(409, "Order requires reconciliation.");

@@ -13,11 +13,11 @@ const order = {
   return_address_line1: "2 Example Street", return_city: "Fargo", return_state: "ND",
   return_postal_code: "58102", signature_name: "Sender", card_orientation: "portrait", card_ink_color: "black",
 };
-const request = (count: number, quotedSubtotal: number, host = "mailingmemories.com") =>
+const request = (count: number, quotedSubtotal: number, host = "mailingmemories.com", certified?: unknown) =>
   new Request(`https://${host}/api/create-checkout-session`, {
     method: "POST", body: JSON.stringify({
       contactEmail: email, quotedSubtotal,
-      order: { ...order, message_text: Array(count - 1).fill("word").join(" "), amount_cents: 1 },
+      order: { ...order, message_text: Array(count - 1).fill("word").join(" "), amount_cents: 1, certified_mail: certified },
     }),
   });
 
@@ -45,6 +45,34 @@ describe("checkout entry point", () => {
       expect(params.metadata).toMatchObject({ orderFlow: "durable-v2" });
     },
   );
+
+  it.each([[300, 2000, 0], [301, 2500, 1], [501, 3000, 2]])(
+    "adds one $5 Certified Mail charge to a %i word card", async (words, subtotal, inserts) => {
+      vi.stubGlobal("Netlify", { env: { get: (key: string) => key === "SUPABASE_URL" ? "https://example.invalid" : "test" } });
+      const dbFetch = vi.fn(async (_url, init) => {
+        const row = JSON.parse(init.body);
+        return Response.json([row]);
+      });
+      vi.stubGlobal("fetch", dbFetch);
+      mocks.create.mockResolvedValue({ id: "cs_test_example", url: "https://example.invalid/checkout" });
+      expect((await createCheckout(request(words, subtotal, "mailingmemories.com", true))).status).toBe(200);
+      expect(JSON.parse(dbFetch.mock.calls[0][1].body)).toMatchObject({ certified_mail: true });
+      const params = mocks.create.mock.calls[0][0];
+      const extras = params.line_items.slice(1);
+      expect(extras.find((x: any) => x.price_data.product_data.name === "Handwritten folded insert")?.quantity ?? 0).toBe(inserts);
+      expect(extras.filter((x: any) => x.price_data.product_data.name === "USPS Certified Mail"))
+        .toEqual([{ quantity: 1, price_data: { currency: "usd", unit_amount: 500, product_data: { name: "USPS Certified Mail" } } }]);
+      expect(params.metadata.orderFlow).toBe("durable-v3");
+    },
+  );
+  it("rejects a second charge or an invalid multi-value option before saving", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    expect((await createCheckout(request(300, 2500, "mailingmemories.com", true))).status).toBe(409);
+    expect((await createCheckout(request(300, 2500, "mailingmemories.com", [true,true]))).status).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
 
   it("blocks a stale price or preview host before touching Stripe or order storage", async () => {
     const fetch = vi.fn();

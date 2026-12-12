@@ -49,6 +49,19 @@ describe("durable checkout", () => {
     expect(() => pendingOrder({ ...order, message_text: "" }, order.sender_email, id)).toThrow();
     expect(() => pendingOrder(order, "other@example.com", id)).toThrow();
   });
+  it("reconciles a saved Certified Mail card, keeping promotions and replay behavior", async () => {
+    const configured = { ...session, amount_subtotal: 2000, amount_total: 1700, metadata: { orderId: id, orderFlow: "durable-v3" } };
+    const row = { id, status: "pending_payment", stripe_checkout_session_id: session.id, message_text: "A card", certified_mail: true };
+    mockDb([[row], [{ id }]]);
+    await expect(confirmOrder(configured)).resolves.toEqual({ id, amountPaidCents: 1700 });
+    const f = mockDb([[{ ...row, status: "mailed", paid_at: "2026-12-12", amount_cents: 1700 }]]);
+    await expect(confirmOrder(configured)).resolves.toEqual({ id, amountPaidCents: 1700 });
+    expect(f).toHaveBeenCalledTimes(1);
+    mockDb([[{ ...row, certified_mail: false }]]);
+    await expect(confirmOrder(configured)).rejects.toThrow("Payment is not verified");
+    mockDb([[row]]);
+    await expect(confirmOrder({ ...configured, amount_subtotal: 2500 })).rejects.toThrow("Payment is not verified");
+  });
   it("rejects an invalid date", () => {
     expect(() => pendingOrder({ ...order, requested_ship_date: "2026-02-30" }, order.sender_email, id)).toThrow();
   });

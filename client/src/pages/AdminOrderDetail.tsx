@@ -39,6 +39,8 @@ function extractNote(notes: string, label: string) {
 export default function AdminOrderDetail() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tracking, setTracking] = useState("");
+  const [savingTracking, setSavingTracking] = useState(false);
   const [savingStatus, setSavingStatus] = useState("");
   const [error, setError] = useState("");
   const [photo,setPhoto]=useState<string|null>(null);
@@ -62,6 +64,7 @@ export default function AdminOrderDetail() {
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || "Unable to load order.");
       setOrder(data.order);
+      setTracking(data.order.certified_tracking_number ?? "");
       try {const state=await fetch(`/api/fulfill-order?id=${encodeURIComponent(id)}`);setConfirmation(state.ok?(await state.json()).status:"unavailable");} catch {setConfirmation("unavailable");}
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load order.");
@@ -92,6 +95,27 @@ export default function AdminOrderDetail() {
       toast.error(err instanceof Error ? err.message : "Unable to update status.");
     } finally {
       setSavingStatus("");
+    }
+  }
+
+  async function saveTracking() {
+    if (!order || savingTracking) return;
+    setSavingTracking(true);
+    try {
+      const response = await fetch("/api/certified-tracking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: order.id, trackingNumber: tracking }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to save tracking.");
+      setOrder(current => current ? { ...current, certified_tracking_number: data.trackingNumber } : current);
+      setTracking(data.trackingNumber);
+      toast.success("Tracking saved. No email sent.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to save tracking.");
+    } finally {
+      setSavingTracking(false);
     }
   }
 
@@ -220,6 +244,27 @@ export default function AdminOrderDetail() {
           <Card>
             <CardHeader><CardTitle>Envelope</CardTitle></CardHeader>
             <CardContent className="space-y-5">
+              {order.certified_mail === true && (
+                <div className="space-y-2 rounded-lg border bg-stone-50 p-3">
+                  <p className="font-semibold">USPS Certified Mail</p>
+                  <p className="text-sm">Use PS Form 3800 at the Post Office and keep the mailing receipt. No Return Receipt was purchased.</p>
+                  {order.paid_at && !["pending_payment", "draft", "cancelled"].includes(order.status) && (
+                    <>
+                      <label className="block text-sm" htmlFor="certified-tracking">USPS tracking number</label>
+                      <input id="certified-tracking" className="w-full rounded border p-2" inputMode="numeric"
+                        value={tracking} maxLength={64} onChange={e => setTracking(e.target.value)} />
+                      <Button type="button" disabled={!tracking.trim() || savingTracking} onClick={saveTracking}>
+                        {savingTracking ? "Saving…" : "Save tracking"}
+                      </Button>
+                    </>
+                  )}
+                  {order.certified_tracking_number && (
+                    <a className="block text-sm underline" href={"https://tools.usps.com/go/TrackConfirmAction?tLabels=" + encodeURIComponent(order.certified_tracking_number)} target="_blank" rel="noreferrer">
+                      Track on USPS
+                    </a>
+                  )}
+                </div>
+              )}
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Recipient</div>
                 <div style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>

@@ -1,3 +1,4 @@
+import { CERTIFIED_MAIL_CENTS, withCertifiedMail } from "../../shared/certifiedMail";
 import { INSERT_CENTS, quoteCard } from "../../shared/cardLayout";
 import Stripe from "stripe";
 import { db, json, OrderError, pendingOrder } from "./_lib/durableOrders";
@@ -13,7 +14,8 @@ export default async (req: Request) => {
     const id = crypto.randomUUID();
     const row = pendingOrder(body?.order, body?.contactEmail, id);
     const quote = quoteCard(String(row.message_text ?? ""), String(row.signature_name ?? ""));
-    if (body.quotedSubtotal !== quote.subtotal) {
+    const certified = (row as Record<string, unknown>).certified_mail === true;
+    if (body.quotedSubtotal !== withCertifiedMail(quote.subtotal, certified)) {
       throw new OrderError(409, "The card total changed. Please refresh and review it before paying.");
     }
     const secret = Netlify.env.get("STRIPE_SECRET_KEY");
@@ -24,12 +26,18 @@ export default async (req: Request) => {
     // The order must exist before a checkout URL is ever returned.
     const saved = await db("", "POST", row);
     if (saved[0]?.id !== id) throw new OrderError(503, "Unable to save your order.");
-    const metadata = { orderId: id, checkoutReference: id, orderFlow: "durable-v2" };
+    const metadata = { orderId: id, checkoutReference: id, orderFlow: certified ? "durable-v3" : "durable-v2" };
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price, quantity: 1 }];
     if (quote.inserts) {
       lineItems.push({
         quantity: quote.inserts,
         price_data: { currency: "usd", unit_amount: INSERT_CENTS, product_data: { name: "Handwritten folded insert" } },
+      });
+    }
+    if (certified) {
+      lineItems.push({
+        quantity: 1,
+        price_data: { currency: "usd", unit_amount: CERTIFIED_MAIL_CENTS, product_data: { name: "USPS Certified Mail" } },
       });
     }
     const session = await stripe.checkout.sessions.create({

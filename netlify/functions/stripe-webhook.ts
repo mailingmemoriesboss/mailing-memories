@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { confirmOrder, json } from "./_lib/durableOrders";
+import { confirmOrder, isDurableOrderFlow, json } from "./_lib/durableOrders";
 import { deliverOne } from "./_lib/orderNotifications";
 
 export default async (req: Request) => {
@@ -21,7 +21,7 @@ export default async (req: Request) => {
   }
   try {
     const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
-    if (session.metadata?.orderFlow !== "durable-v1" && session.metadata?.orderFlow !== "durable-v2") {
+    if (!isDurableOrderFlow(session.metadata?.orderFlow)) {
       // Existing pre-migration sessions must be reconciled separately.
       return json(200, { received: true, legacy: true });
     }
