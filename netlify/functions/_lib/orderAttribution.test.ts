@@ -15,6 +15,7 @@ describe("Stripe order source metadata", () => {
   it("strips private URL and punctuation and limits lengths", () => {
     const data = attributionMetadata({ source: "a".repeat(999), referrerHost: "https://site.com/path?email=x@y.com" });
     expect(data.acqSource.length).toBe(80);
+    expect(data.acqReferrer).toBe("none");
     expect(data.acqReferrer).not.toContain("@");
     expect(data.acqReferrer).not.toContain("?");
   });
