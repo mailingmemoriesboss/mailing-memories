@@ -1,3 +1,5 @@
+import { isCardOrientation, isCardInkColor } from "../../../shared/cardStyle";
+import { BASE_CARD_CENTS, countCardWords, MAX_MESSAGE_LENGTH, quoteCard } from "../../../shared/cardLayout";
 import type Stripe from "stripe";
 
 export const json = (status: number, body: object) =>
@@ -23,10 +25,13 @@ export function pendingOrder(value: unknown, contactEmail: unknown, id: string) 
   const out: Record<string, unknown> = {};
   for (const key of required) {
     const v = input[key];
-    if (typeof v !== "string" || !v.trim() || v.length > (key === "message_text" ? 20000 : 500)) {
+    if (typeof v !== "string" || !v.trim() || v.length > (key === "message_text" ? MAX_MESSAGE_LENGTH : 500)) {
       throw new OrderError(400, "Missing or invalid order details.");
     }
     out[key] = v.trim();
+  }
+  if (!countCardWords(String(out.message_text))) {
+    throw new OrderError(400, "Write at least one word inside your card.");
   }
   for (const key of optional) {
     const v = input[key];
@@ -34,6 +39,12 @@ export function pendingOrder(value: unknown, contactEmail: unknown, id: string) 
       throw new OrderError(400, "Invalid order details.");
     }
     out[key] = typeof v === "string" ? v.trim() || null : null;
+  }
+  if (input.card_orientation != null || input.card_ink_color != null) {
+    if (!isCardOrientation(input.card_orientation)) throw new OrderError(400, "Choose portrait or landscape.");
+    if (!isCardInkColor(input.card_ink_color)) throw new OrderError(400, "Choose blue or black ink.");
+    out.card_orientation = input.card_orientation;
+    out.card_ink_color = input.card_ink_color;
   }
   if (typeof contactEmail !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()) ||
       contactEmail.trim().toLowerCase() !== String(out.sender_email).toLowerCase()) {
@@ -45,7 +56,7 @@ export function pendingOrder(value: unknown, contactEmail: unknown, id: string) 
     throw new OrderError(400, "Invalid mailing date.");
   }
   if (input.country && input.country !== "US") throw new OrderError(400, "US mailing only.");
-  return { ...out, id, order_type: "send_now", status: "pending_payment", occasion: out.occasion || "send-page",
+  return { ...out, message_text: String(out.message_text), signature_name: String(out.signature_name ?? ""), id, order_type: "send_now", status: "pending_payment", occasion: out.occasion || "send-page",
     occasion_custom: id, message_mode: "exact_words", country: "US",
     state_region: String(out.state_region).toUpperCase(), return_state: String(out.return_state).toUpperCase(),
     requested_ship_date: date || null, reminder_enabled: false, reminder_send_at: null,
@@ -66,24 +77,34 @@ export async function db(query: string, method = "GET", body?: object): Promise<
 
 export async function confirmOrder(session: Stripe.Checkout.Session) {
   const total = session.amount_total;
+  const subtotal = session.amount_subtotal;
   if (session.mode !== "payment" || session.status !== "complete" ||
-      session.amount_subtotal !== 1500 || total === null || total < 0 || total > 1500 ||
+      subtotal === null || subtotal < BASE_CARD_CENTS || total === null || total < 0 || total > subtotal ||
       session.currency !== "usd" ||
       !(session.payment_status === "paid" || (total === 0 && session.payment_status === "no_payment_required"))) {
     throw new OrderError(402, "Payment is not verified.");
   }
   const id = session.metadata?.orderId;
-  if (session.metadata?.orderFlow !== "durable-v1" || !id ||
+  const flow = session.metadata?.orderFlow;
+  if ((flow !== "durable-v1" && flow !== "durable-v2") || !id ||
       !/^[0-9a-f-]{36}$/i.test(id) || session.client_reference_id !== id) {
     throw new OrderError(409, "This payment requires order reconciliation.");
   }
+  if (flow === "durable-v1" && subtotal !== BASE_CARD_CENTS) {
+    throw new OrderError(402, "Payment is not verified.");
+  }
   const query = "?id=eq." + encodeURIComponent(id);
-  const rows = await db(query + "&select=id,status,stripe_checkout_session_id,paid_at,amount_cents");
+  const rows = await db(query + "&select=id,status,stripe_checkout_session_id,paid_at,amount_cents,message_text,signature_name");
   const row = rows[0];
   if (!row || row.stripe_checkout_session_id !== session.id) {
     throw new OrderError(409, "Payment could not be matched to its saved order.");
   }
   if (row.paid_at && row.amount_cents === total) return { id: row.id, amountPaidCents: total };
+  if (flow === "durable-v2" &&
+      (typeof row.message_text !== "string" ||
+       subtotal !== quoteCard(row.message_text, String(row.signature_name ?? "")).subtotal)) {
+    throw new OrderError(402, "Payment is not verified.");
+  }
   if (row.status !== "pending_payment") throw new OrderError(409, "Order requires reconciliation.");
   const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
   const changed = await db(query + "&status=eq.pending_payment&stripe_checkout_session_id=eq." + encodeURIComponent(session.id),

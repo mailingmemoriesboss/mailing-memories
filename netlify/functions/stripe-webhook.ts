@@ -21,7 +21,7 @@ export default async (req: Request) => {
   }
   try {
     const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
-    if (session.metadata?.orderFlow !== "durable-v1") {
+    if (session.metadata?.orderFlow !== "durable-v1" && session.metadata?.orderFlow !== "durable-v2") {
       // Existing pre-migration sessions must be reconciled separately.
       return json(200, { received: true, legacy: true });
     }

@@ -550,7 +550,7 @@ export default function Messages() {
               }}
             >
               <p>
-                <strong>What's live right now:</strong> The handwritten card service. For $15, we handwrite, address, stamp, and mail one full page on quality cardstock. Light help getting started is available to guide you as you write.
+                <strong>What's live right now:</strong> The handwritten card service. For $15, we handwrite up to 300 words inside a folded card, then address, stamp, and mail it. Need more room? Each $5 folded insert holds up to 200 more words. Light help getting started is available to guide you as you write.
               </p>
             </div>
           </FadeIn>

@@ -17,7 +17,7 @@ const faqData = [
       },
       {
         q: "What can I buy right now?",
-        a: "Right now, you can order a handwritten card for $15. We handwrite your message on a folded cardstock card, place it in a clean white envelope, stamp it, and mail it anywhere in the United States."
+        a: "A handwritten card starts at $15, with U.S. postage included. I write your message by hand on folded cardstock, address it, and mail it for you."
       },
       {
         q: "Who writes the cards?",
@@ -25,7 +25,7 @@ const faqData = [
       },
       {
         q: "How long can my message be?",
-        a: "The current service includes one full handwritten card. The send page will guide you through the message and signature before checkout."
+        a: "The $15 card includes up to 300 words inside, including the signature. Each additional 200 words or fewer adds a smaller folded insert for $5. You can see the layout and total before checkout."
       },
       {
         q: "What if I’m not sure what to write?",

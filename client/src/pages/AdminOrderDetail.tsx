@@ -1,3 +1,5 @@
+import FoldedCardLayout from "./FoldedCardLayout";
+import { cardStyleLabel, isCardOrientation, isCardInkColor } from "@shared/cardStyle";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { PageShell } from "@/components/Layout";
@@ -150,6 +152,8 @@ export default function AdminOrderDetail() {
 
   const notes = order.internal_notes || "";
   const frontMessage = order.front_message || extractNote(notes, "Front of card:");
+  const orientation = isCardOrientation(order.card_orientation) ? order.card_orientation : null;
+  const inkColor = isCardInkColor(order.card_ink_color) ? order.card_ink_color : null;
   const returnName = order.return_name || extractNote(notes, "Return name:");
   const returnAddress1 = order.return_address_line1 || extractNote(notes, "Return address 1:");
   const returnAddress2 = order.return_address_line2 || extractNote(notes, "Return address 2:");
@@ -193,14 +197,23 @@ export default function AdminOrderDetail() {
                   <div className="text-lg">{frontMessage}</div>
                 </div>
               )}
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Inside message</div>
-                <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{order.message_text}</div>
-              </div>
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Signature</div>
-                <div>{order.signature_name || order.sender_name}</div>
-              </div>
+              {orientation && inkColor ? (
+                <div>
+                  <p className="mb-3 text-sm font-medium">{cardStyleLabel(orientation, inkColor)}</p>
+                  <FoldedCardLayout message={String(order.message_text ?? "")} signature={String(order.signature_name ?? "")} orientation={orientation} inkColor={inkColor} />
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Inside message</div>
+                    <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{order.message_text}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Signature</div>
+                    <div>{order.signature_name || order.sender_name}</div>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 
