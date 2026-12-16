@@ -7,6 +7,17 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1" />
     <meta name="description" content="Mailing Memories is a thoughtful correspondence brand currently offering a $15 handwritten card service. We handwrite your message on a folded cardstock card, address the envelope, stamp it, and mail it anywhere in the United States." />
+    <!-- Google Analytics 4: website traffic and acquisition measurement. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-K7WH9BXJ2G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      // Do not include payment/session IDs or other query parameters in the initial page URL.
+      gtag('config', 'G-K7WH9BXJ2G', {
+        page_location: window.location.origin + window.location.pathname
+      });
+    </script>
     <title>Mailing Memories | Handwritten Cards, Mailed for You</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
