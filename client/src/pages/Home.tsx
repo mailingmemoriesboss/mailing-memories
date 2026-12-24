@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { FadeIn, PageShell } from "@/components/Layout";
 
@@ -34,6 +35,7 @@ const secondaryButton: React.CSSProperties = {
 };
 
 function Hero() {
+  const [photoFailed, setPhotoFailed] = useState(false);
   return (
     <section
       style={{
@@ -41,8 +43,8 @@ function Hero() {
         background: "var(--mm-cream-soft)",
       }}
     >
-      <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-        <div className="lg:col-span-7">
+      <div className={`max-w-[1180px] mx-auto grid grid-cols-1 ${photoFailed ? "" : "lg:grid-cols-12"} gap-10 lg:gap-16 items-center`}>
+        <div className={photoFailed ? "max-w-[760px]" : "lg:col-span-7"}>
           <FadeIn>
             <p
               style={{
@@ -122,6 +124,11 @@ function Hero() {
           </FadeIn>
         </div>
 
+        {photoFailed ? (
+          <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.85rem", lineHeight: 1.6, color: "var(--mm-ink-muted)" }}>
+            Every order is prepared one card at a time — not printed from a handwriting font or written by a robot.
+          </p>
+        ) : (
         <div className="lg:col-span-5">
           <FadeIn delay={0.08}>
             <figure style={{ margin: 0 }}>
@@ -135,6 +142,7 @@ function Hero() {
               >
                 <img
                   src={IMAGES.handwriting}
+                  onError={() => setPhotoFailed(true)}
                   alt="A handwritten card being prepared on cream cardstock"
                   style={{ display: "block", width: "100%", height: "auto" }}
                 />
@@ -153,6 +161,7 @@ function Hero() {
             </figure>
           </FadeIn>
         </div>
+        )}
       </div>
     </section>
   );
@@ -264,6 +273,7 @@ function HowItWorks() {
 }
 
 function WhatYouReceive() {
+  const [photoFailed, setPhotoFailed] = useState(false);
   const included = [
     "One handwritten folded cardstock card",
     "Your message written by hand",
@@ -275,7 +285,8 @@ function WhatYouReceive() {
 
   return (
     <section style={{ padding: "clamp(64px, 8vw, 104px) 24px", background: "var(--mm-cream-deep)" }}>
-      <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div className={`max-w-[1180px] mx-auto grid grid-cols-1 ${photoFailed ? "" : "lg:grid-cols-12"} gap-10 lg:gap-16 items-center`}>
+        {!photoFailed && (
         <div className="lg:col-span-6 order-2 lg:order-1">
           <FadeIn>
             <div
@@ -288,6 +299,7 @@ function WhatYouReceive() {
             >
               <img
                 src={IMAGES.envelope}
+                onError={() => setPhotoFailed(true)}
                 alt="A handwritten card and addressed envelope"
                 style={{ display: "block", width: "100%", height: "auto" }}
               />
@@ -295,7 +307,8 @@ function WhatYouReceive() {
           </FadeIn>
         </div>
 
-        <div className="lg:col-span-6 order-1 lg:order-2">
+        )}
+        <div className={photoFailed ? "max-w-[760px]" : "lg:col-span-6 order-1 lg:order-2"}>
           <FadeIn>
             <p
               style={{
