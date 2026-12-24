@@ -94,18 +94,13 @@ export function Navigation() {
         style={{ minHeight: "70px", padding: "0 24px" }}
       >
         <Link href="/" className="no-underline flex flex-col" style={{ lineHeight: 1.08 }}>
-          <span
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "clamp(1.28rem, 3vw, 1.6rem)",
-              fontWeight: 600,
-              color: "#002641",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            <img src="/refined-b.svg" alt="" width="44" height="26" className="inline-block align-middle mr-2 w-9 sm:w-11 h-auto" />
-            Mailing Memories
-          </span>
+          <img
+            src="/modern-fold-horizontal.svg"
+            alt="Mailing Memories"
+            width="1160"
+            height="208"
+            style={{ display: "block", width: "clamp(180px, 35vw, 258px)", maxWidth: "100%", height: "auto" }}
+          />
           <span
             className="hidden sm:block"
             style={{
@@ -237,7 +232,9 @@ export function Footer() {
       <div className="max-w-[1180px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
           <div className="md:col-span-5">
-            <p style={{ margin: "0 0 10px", fontFamily: "var(--font-serif)", fontSize: "1.5rem", fontWeight: 600 }}><img src="/refined-b-cream.svg" alt="" width="48" height="29" className="inline-block align-middle mr-2 h-auto" />Mailing Memories</p>
+            <Link href="/" className="block no-underline" style={{ margin: "0 0 12px", maxWidth: "300px" }}>
+              <img src="/modern-fold-horizontal-ivory.svg" alt="Mailing Memories" width="1160" height="208" style={{ display: "block", width: "100%", height: "auto" }} />
+            </Link>
             <p style={{ margin: 0, maxWidth: "390px", fontFamily: "var(--font-sans)", fontSize: "0.88rem", lineHeight: 1.75, color: "rgba(247,242,235,0.72)" }}>
               You write the message. I handwrite it on a folded cardstock card, address the envelope, add postage, and mail it for you.
             </p>
