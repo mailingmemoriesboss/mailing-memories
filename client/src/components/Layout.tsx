@@ -56,7 +56,7 @@ export function RotatingTagline() {
             key={index}
             style={{
               display: "inline-block",
-              minWidth: "clamp(150px, 34vw, 245px)",
+              
               fontFamily: "var(--font-editorial-italic)",
               fontStyle: "italic",
               fontSize: "1.06em",
@@ -87,7 +87,7 @@ export function Navigation() {
 
   return (
     <nav
-      className="sticky top-0 z-40"
+      className="mm-site-navigation sticky top-0 z-40"
       style={{
         background: "rgba(255,249,236,0.97)",
         backdropFilter: "blur(14px)",
@@ -95,12 +95,12 @@ export function Navigation() {
       }}
     >
       <div
-        className="max-w-[1180px] mx-auto flex items-center justify-between gap-6"
+        className="mm-nav-content max-w-[1180px] mx-auto flex items-center justify-between gap-6"
         style={{ minHeight: "70px", padding: "0 24px" }}
       >
-        <Link href="/" className="no-underline flex flex-col" style={{ lineHeight: 1.08 }}>
+        <Link href="/" className="mm-nav-brand no-underline flex flex-col" style={{ lineHeight: 1.08 }}>
           <img
-            src="/modern-fold-horizontal.svg"
+            src="/modern-fold-horizontal-walnut.svg"
             alt="Mailing Memories"
             width="1160"
             height="208"
@@ -121,7 +121,7 @@ export function Navigation() {
           </span>
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-1 list-none m-0 p-0">
+        <ul className="mm-nav-links hidden lg:flex items-center gap-1 list-none m-0 p-0">
           {navLinks.map((item) => (
             <li key={item.label}>
               <Link
@@ -161,7 +161,7 @@ export function Navigation() {
         </ul>
 
         <button
-          className="lg:hidden flex flex-col gap-[5px] bg-transparent border-none p-2"
+          className="mm-mobile-toggle lg:hidden flex flex-col gap-[5px] bg-transparent border-none p-2"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Toggle menu"
           aria-expanded={mobileOpen}
@@ -233,11 +233,11 @@ export function PenStroke({ className = "", color = "var(--mm-line-strong)" }: {
 
 export function Footer() {
   return (
-    <footer style={{ background: "var(--mm-forest)", color: "#f7f2eb", padding: "50px 24px 28px" }}>
+    <footer className="mm-site-footer" style={{ background: "var(--mm-forest)", color: "#f7f2eb", padding: "50px 24px 28px" }}>
       <div className="max-w-[1180px] mx-auto">
         <CardDivider className="mm-card-divider--light" />
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
-          <div className="md:col-span-5">
+        <div className="mm-footer-grid grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+          <div className="mm-footer-brand md:col-span-5">
             <Link href="/" className="block no-underline" style={{ margin: "0 0 12px", maxWidth: "300px" }}>
               <img src="/modern-fold-horizontal-ivory.svg" alt="Mailing Memories" width="1160" height="208" style={{ display: "block", width: "100%", height: "auto" }} />
             </Link>
@@ -263,7 +263,7 @@ export function Footer() {
             <p style={{ margin: "12px 0 0", fontFamily: "var(--font-sans)", fontSize: "0.8rem", lineHeight: 1.65, color: "rgba(247,242,235,0.58)" }}>
               U.S. mailing only. Standard orders are mailed within 1–2 business days.
             </p>
-            <div style={{ display: "flex", gap: "16px", marginTop: "14px" }}>
+            <div className="mm-footer-social" style={{ display: "flex", gap: "16px", marginTop: "14px" }}>
               <a href="https://www.facebook.com/share/1H5deSru5W/" target="_blank" rel="noopener noreferrer" style={socialLinkStyle}>Facebook</a>
               <a href="https://www.instagram.com/themailingmemories?igsh=MTR4NnhtcDhnaXB5Mg==" target="_blank" rel="noopener noreferrer" style={socialLinkStyle}>Instagram</a>
             </div>

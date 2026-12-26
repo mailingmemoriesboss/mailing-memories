@@ -401,3 +401,62 @@ div:has(> div > img[alt="Forever stamp"]) > div:nth-child(4) {
 }
 
 .mm-card-brand .mm-page-title-rule { margin-block: .65rem 1.15rem; width: 9rem; }
+
+/* Card-inspired alignment refinement: center editorial content; keep functional
+   form labels and longer lists left-aligned for readability. */
+.mm-card-brand .mm-nav-content {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px 10px !important;
+}
+.mm-card-brand .mm-nav-brand {
+  align-items: center;
+  text-align: center;
+}
+.mm-card-brand .mm-nav-brand img {
+  width: clamp(205px, 29vw, 276px) !important;
+}
+.mm-card-brand .mm-nav-brand > span {
+  color: var(--mm-gratitude-accent) !important;
+}
+.mm-card-brand .mm-nav-links { justify-content: center; flex-wrap: wrap; }
+.mm-card-brand .mm-nav-links a { font-weight: 500 !important; }
+.mm-card-brand .mm-hero-single { row-gap: 26px; }
+.mm-card-brand .mm-card-hero--centered h1 { margin-bottom: 12px !important; }
+.mm-card-brand .mm-hero-single .mm-card-photo-caption { max-width: 650px; line-height: 1.6; }
+.mm-card-brand .mm-section-intro { margin-inline: auto; text-align: center; }
+.mm-card-brand .mm-section-intro .mm-card-divider { margin-bottom: 0; }
+.mm-card-brand .mm-step-card { text-align: center; padding: 24px 28px !important; }
+.mm-card-brand .mm-step-card > p:first-child { font-family: var(--font-serif) !important; font-size: 1.1rem !important; font-weight: 400 !important; }
+.mm-card-brand .mm-content-no-photo > div:first-child > p { margin-inline: auto !important; text-align: center; max-width: 640px; }
+.mm-card-brand .mm-content-no-photo .mm-included-list { max-width: 610px; margin-inline: auto; }
+.mm-card-brand .mm-help-words,
+.mm-card-brand .mm-help-plan { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.mm-card-brand .mm-help-words > p:nth-child(2),
+.mm-card-brand .mm-help-plan > p:nth-child(2) { max-width: 440px; }
+.mm-card-brand .mm-help-words > a,
+.mm-card-brand .mm-help-plan > a { margin-top: auto; }
+.mm-card-brand .mm-trust-center p { margin-inline: auto !important; }
+.mm-card-brand .mm-trust-actions { margin-top: 24px; }
+.mm-card-brand .mm-footer-grid { text-align: center; }
+.mm-card-brand .mm-footer-brand > a,
+.mm-card-brand .mm-footer-brand > p { margin-inline: auto !important; }
+.mm-card-brand .mm-footer-social { justify-content: center; }
+@media (max-width: 1023px) {
+  .mm-card-brand .mm-nav-content {
+    flex-direction: row;
+    justify-content: center;
+    padding: 8px 52px !important;
+  }
+  .mm-card-brand .mm-nav-brand img { width: min(100%, 245px) !important; }
+  .mm-card-brand .mm-mobile-toggle { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+}
+@media (max-width: 640px) {
+  .mm-card-brand .mm-nav-content { min-height: 62px !important; }
+  .mm-card-brand .mm-card-hero { padding-top: 36px !important; padding-bottom: 40px !important; }
+  .mm-card-brand .mm-card-home section:not(.mm-card-hero) { padding-block: 48px !important; }
+  .mm-card-brand .mm-hero-single { row-gap: 20px; }
+  .mm-card-brand .mm-section-intro { margin-bottom: 28px !important; }
+}

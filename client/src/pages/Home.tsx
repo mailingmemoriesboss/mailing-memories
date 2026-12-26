@@ -43,7 +43,7 @@ function Hero() {
         background: "var(--mm-cream-soft)",
       }}
     >
-      <div className={`max-w-[1180px] mx-auto grid grid-cols-1 ${photoFailed ? "" : "lg:grid-cols-12"} gap-10 lg:gap-16 items-center`}>
+      <div className={`max-w-[1180px] mx-auto grid grid-cols-1 ${photoFailed ? "mm-hero-single" : "lg:grid-cols-12 gap-10 lg:gap-16"} items-center`}>
         <div className={photoFailed ? "mm-card-hero--centered" : "lg:col-span-7"}>
           <FadeIn>
             <p className="mm-card-kicker"
@@ -192,7 +192,7 @@ function HowItWorks() {
     <section id="how-it-works" style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "var(--mm-paper)" }}>
       <div className="max-w-[1180px] mx-auto">
         <FadeIn>
-          <div style={{ maxWidth: "700px", marginBottom: "38px" }}>
+          <div className="mm-section-intro" style={{ maxWidth: "700px", marginBottom: "38px" }}>
             <p className="mm-card-kicker"
               style={{
                 margin: "0 0 10px",
@@ -218,6 +218,7 @@ function HowItWorks() {
             >
               Simple enough to finish in a few minutes.
             </h2>
+            <CardDivider />
           </div>
         </FadeIn>
 
@@ -234,7 +235,7 @@ function HowItWorks() {
               >
                 <p
                   style={{
-                    margin: "0 0 34px",
+                    margin: "0 0 14px",
                     fontFamily: "var(--font-sans)",
                     fontSize: "0.72rem",
                     fontWeight: 700,
@@ -337,6 +338,7 @@ function WhatYouReceive() {
             >
               No hidden package. No complicated options.
             </h2>
+            <CardDivider className={photoFailed ? "" : "mm-card-divider--left"} />
             <p
               style={{
                 margin: "0 0 24px",
@@ -351,7 +353,7 @@ function WhatYouReceive() {
           </FadeIn>
 
           <FadeIn delay={0.06}>
-            <div style={{ borderTop: "1px solid rgba(23,21,19,0.15)" }}>
+            <div className="mm-included-list" style={{ borderTop: "1px solid rgba(23,21,19,0.15)" }}>
               {included.map((item) => (
                 <div
                   key={item}
@@ -434,7 +436,7 @@ function HelpfulExtras() {
     <section style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "var(--mm-hard-season-paper)" }}>
       <div className="max-w-[1180px] mx-auto">
         <FadeIn>
-          <div style={{ maxWidth: "680px", marginBottom: "34px" }}>
+          <div className="mm-section-intro" style={{ maxWidth: "680px", marginBottom: "34px" }}>
             <p className="mm-card-kicker"
               style={{
                 margin: "0 0 10px",
@@ -460,6 +462,7 @@ function HelpfulExtras() {
             >
               A little help when you need it. No extra clutter when you don’t.
             </h2>
+            <CardDivider />
           </div>
         </FadeIn>
 
@@ -500,20 +503,21 @@ function HelpfulExtras() {
 function TrustAndPolicies() {
   return (
     <section style={{ padding: "58px 24px", background: "var(--mm-cream-soft)", borderTop: "1px solid var(--mm-line)" }}>
-      <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-8">
+      <div className="mm-trust-center max-w-[780px] mx-auto text-center">
+        <div>
           <FadeIn>
             <h2 style={{ margin: "0 0 10px", fontFamily: "var(--font-serif)", fontSize: "clamp(1.8rem, 4vw, 2.6rem)", fontWeight: 600, color: "var(--mm-forest)" }}>
               Know what happens before you pay.
             </h2>
+            <CardDivider />
             <p style={{ margin: 0, maxWidth: "760px", fontFamily: "var(--font-sans)", fontSize: "0.9rem", lineHeight: 1.7, color: "var(--mm-ink-soft)" }}>
               Pricing, mailing timing, cancellation limits, USPS issues, and privacy handling are documented publicly. Questions can also be sent to hello@mailingmemories.com.
             </p>
           </FadeIn>
         </div>
-        <div className="lg:col-span-4 lg:text-right">
+        <div className="mm-trust-actions">
           <FadeIn delay={0.05}>
-            <div className="flex flex-col sm:flex-row lg:justify-end gap-3">
+            <div className="flex flex-col sm:flex-row sm:justify-center gap-3">
               <Link href="/policies" className="inline-flex items-center justify-center" style={secondaryButton}>
                 Customer Policies
               </Link>
