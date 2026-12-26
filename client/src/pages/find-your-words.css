@@ -1,0 +1,54 @@
+.fyw-page{max-width:1100px;padding:clamp(36px,6vw,76px) clamp(16px,4vw,32px) 76px;margin:auto;color:var(--mm-ink);font-family:var(--font-sans)}
+.fyw-page h1,.fyw-page h2,.fyw-page h3,.fyw-page h4{font-family:var(--font-serif);font-weight:500;color:inherit;line-height:1.2}
+.fyw-page h1{font-size:clamp(2.5rem,5vw,4rem);margin:0}
+.fyw-page h2{font-size:clamp(1.65rem,3vw,2.25rem);margin:0}
+.fyw-page p{line-height:1.65;margin:0}
+.fyw-intro{text-align:center;max-width:690px;margin:0 auto 32px}
+.fyw-intro>p{font-size:1.05rem;color:var(--mm-ink-soft);margin:16px auto 0}
+.fyw-deck-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:0 auto 34px}
+.fyw-deck-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--deck-accent);color:var(--deck-ink);background:var(--deck-paper);border-radius:5px;padding:13px 16px;min-height:46px;cursor:pointer;font:inherit;font-size:.89rem;line-height:1.25}
+.fyw-deck-nav button[aria-pressed=true]{background:var(--deck-ink);color:var(--deck-paper);box-shadow:0 3px 10px #49332116}
+.fyw-swatch{width:8px;height:8px;background:currentColor;transform:rotate(45deg);flex-shrink:0}
+.fyw-collection{color:var(--deck-ink)}
+.fyw-collection-head{text-align:center;margin:0 auto 24px;max-width:670px}
+.fyw-collection-head p{margin:6px 0}
+.fyw-helper{font-size:.82rem;color:var(--deck-accent)}
+.fyw-ornament{display:flex;align-items:center;justify-content:center;gap:8px;width:min(160px,60%);margin:14px auto;color:var(--deck-accent)}
+.fyw-ornament:before,.fyw-ornament:after{content:"";height:1px;background:currentColor;opacity:.55;flex:1}
+.fyw-ornament span{width:7px;height:7px;background:currentColor;transform:rotate(45deg);flex-shrink:0}
+.fyw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(16px,3vw,28px);max-width:850px;margin:auto}
+.fyw-card{min-width:0;color:var(--deck-ink)}
+.fyw-card-paper{background:var(--deck-paper);border:1px solid color-mix(in srgb,var(--deck-accent),transparent 55%);border-radius:3px;box-shadow:0 6px 20px #49332112;overflow:hidden}
+.fyw-front{aspect-ratio:5/7;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.fyw-deck-name{font-family:var(--font-serif);font-size:1rem;color:var(--deck-accent);text-align:center}
+.fyw-front-message{width:100%}
+.fyw-front-message h3{font-size:clamp(1.6rem,3vw,2.45rem);margin:20px 0;line-height:1.24;overflow-wrap:break-word}
+.fyw-brand{letter-spacing:.15em;text-transform:uppercase;font-size:.68rem;color:var(--deck-accent)}
+.fyw-back{padding:clamp(18px,3vw,28px);text-align:center}
+.fyw-back h3{font-size:1.55rem;margin:8px 0}
+.fyw-back h4{font-size:1.12rem;margin:0 0 8px;text-align:center}
+.fyw-back p,.fyw-back li{font-size:.87rem;line-height:1.55}
+.fyw-reflect-explore{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+.fyw-reflect-explore ul{padding-left:18px;margin:0}
+.fyw-phrases,.fyw-write{border-top:1px solid color-mix(in srgb,var(--deck-accent),transparent 65%);margin-top:18px;padding-top:16px}
+.fyw-phrases ul{list-style:none;padding:0;margin:10px 0 0;text-align:left}
+.fyw-phrases button{background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--deck-accent),transparent 82%);text-align:left;width:100%;padding:10px 4px;color:var(--deck-ink);font:inherit;cursor:pointer;line-height:1.55;min-height:44px}
+.fyw-phrases button:hover{text-decoration:underline}
+.fyw-closing{margin-top:15px!important;color:var(--deck-accent);font-style:italic}
+.fyw-card-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:12px}
+.fyw-primary,.fyw-secondary,.fyw-text-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 17px;font:inherit;font-size:.86rem;font-weight:600;border-radius:5px;text-decoration:none;cursor:pointer;text-align:center;line-height:1.3}
+.fyw-primary{background:var(--deck-ink,var(--mm-forest));color:var(--deck-paper,#fff9ec);border:1px solid var(--deck-ink,var(--mm-forest))}
+.fyw-secondary{background:transparent;color:var(--deck-ink,var(--mm-forest));border:1px solid var(--deck-accent,var(--mm-line-strong))}
+.fyw-text-button{color:var(--deck-ink);border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.fyw-primary:focus-visible,.fyw-secondary:focus-visible,.fyw-deck-nav button:focus-visible,.fyw-phrases button:focus-visible,.fyw-text-button:focus-visible{outline:2px solid var(--deck-accent,var(--mm-forest));outline-offset:3px}
+.fyw-workbook{max-width:850px;margin:36px auto 0;padding:clamp(24px,4vw,36px);border:1px solid color-mix(in srgb,var(--deck-accent),transparent 50%);background:var(--deck-paper);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.fyw-workbook h2{font-size:clamp(1.4rem,3vw,1.85rem);margin:0 0 10px}
+.fyw-workbook p{max-width:580px;font-size:.96rem}
+.fyw-next{margin:46px auto 0;max-width:650px;text-align:center}
+.fyw-next h2{margin:16px 0 10px}.fyw-next p{margin-bottom:20px}
+.fyw-workbook-detail{max-width:660px;margin:auto;text-align:center;color:var(--deck-ink);padding:clamp(24px,5vw,44px);background:var(--deck-paper);border:1px solid var(--deck-accent);border-radius:3px}
+.fyw-workbook-detail h1{margin-top:12px}.fyw-workbook-detail h2{margin:28px 0 12px;font-size:1.55rem}
+.fyw-workbook-detail ul{max-width:410px;margin:0 auto;text-align:left;line-height:1.65;padding-left:22px}
+.fyw-release{border-top:1px solid color-mix(in srgb,var(--deck-accent),transparent 60%);margin:25px 0;padding-top:3px}
+@media(max-width:600px){.fyw-page{padding-top:38px}.fyw-grid{grid-template-columns:minmax(0,1fr);max-width:380px;gap:24px}.fyw-deck-nav{gap:7px;margin-bottom:26px}.fyw-deck-nav button{padding:11px 12px;font-size:.82rem}.fyw-front-message h3{font-size:clamp(1.7rem,7vw,2.3rem)}.fyw-reflect-explore{gap:12px}.fyw-card-controls{margin-top:10px}.fyw-workbook{margin-top:28px}.fyw-back p,.fyw-back li{font-size:.87rem}}
+@media(max-width:345px){.fyw-reflect-explore{grid-template-columns:1fr}.fyw-front-message h3{font-size:1.55rem}}

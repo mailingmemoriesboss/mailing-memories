@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { PageShell, FadeIn } from "@/components/Layout";
+import { CardDivider, PageShell, FadeIn } from "@/components/Layout";
 import {
   Accordion,
   AccordionContent,
@@ -101,6 +101,7 @@ export default function FAQ() {
             >
               Frequently Asked Questions
             </h1>
+              <CardDivider className="mm-page-title-rule" />
             <p
               style={{
                 fontFamily: "var(--font-sans)",

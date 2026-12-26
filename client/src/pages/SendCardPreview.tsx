@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "wouter";
-import { PageShell } from "@/components/Layout";
+import { CardDivider, PageShell } from "@/components/Layout";
 
 const STEPS = [
   { num: 1, label: "Write the card" },
@@ -463,6 +463,7 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
             <div>
               <p style={{ margin: "0 0 8px", fontFamily: "var(--font-sans)", fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--mm-burgundy)" }}>Handwritten card service</p>
               <h1 style={{ margin: "0 0 9px", fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 5vw, 3.2rem)", fontWeight: 500, lineHeight: 1.08, color: "var(--mm-forest)" }}>Create your card</h1>
+              <CardDivider className="mm-page-title-rule mm-card-divider--left" />
               <p style={{ margin: 0, maxWidth: "640px", fontFamily: "var(--font-sans)", fontSize: "0.94rem", lineHeight: 1.7, color: "var(--mm-ink-soft)" }}>
                 Type the words exactly as you want them. I’ll handwrite them on a real folded cardstock card, address the envelope, stamp it, and mail it.
               </p>
