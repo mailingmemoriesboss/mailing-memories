@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { fulfillBook } from "./_lib/ebookSales";
 import { confirmOrder, json } from "./_lib/durableOrders";
 import { deliverOne } from "./_lib/orderNotifications";
 
@@ -21,6 +22,10 @@ export default async (req: Request) => {
   }
   try {
     const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
+    if (session.metadata?.orderFlow === "ebook-r1") {
+      await fulfillBook(session);
+      return json(200, { received: true });
+    }
     if (session.metadata?.orderFlow !== "durable-v1") {
       // Existing pre-migration sessions must be reconciled separately.
       return json(200, { received: true, legacy: true });

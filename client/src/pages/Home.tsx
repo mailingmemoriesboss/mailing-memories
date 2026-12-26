@@ -565,6 +565,12 @@ export default function Home() {
       <WhatYouReceive />
       <HumanSection />
       <HelpfulExtras />
+      <section style={{textAlign:"center",padding:"32px 20px 54px",maxWidth:700,margin:"auto"}}>
+        <h2 style={{fontFamily:"var(--font-serif)",fontSize:"clamp(2rem,4vw,3rem)"}}>The digital collection</h2>
+        <CardDivider />
+        <p style={{margin:"12px auto 22px"}}>Find a starting point for a thank-you, a note of encouragement or a letter to an old friend. Explore five ebooks and the complete collection.</p>
+        <Link href="/ebooks" style={secondaryButton} className="inline-flex items-center justify-center">Browse the ebooks</Link>
+      </section>
       <TrustAndPolicies />
       <FinalCTA />
       </div>

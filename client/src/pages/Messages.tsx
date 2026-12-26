@@ -91,9 +91,10 @@ export default function Messages() {
           <section className="fyw-workbook">
             <div>
               <h2>Continue with the digital workbook</h2>
-              <p>Explore all 20 cards in {deck.name}, with guided reflection, adaptable phrases and space to plan your own letters.</p>
+              <p>Get all 20 cards in {deck.name}, four sample letters and a printable pack.</p>
             </div>
-            <Link href={workbookPath(deck)} className="fyw-primary">View full digital workbook</Link>
+            <Link href={workbookPath(deck)} className="fyw-primary">Explore the ebook</Link>
+            <Link href="/ebooks" className="fyw-text-button">See all five ebooks and the complete collection</Link>
           </section>
         </section>
         <footer className="fyw-next">
@@ -107,32 +108,3 @@ export default function Messages() {
   );
 }
 
-export function WorkbookPreview() {
-  const [location] = useLocation();
-  const selected = DECKS.find(d => workbookPath(d) === location);
-  return (
-    <PageShell>
-      <div className="fyw-page fyw-workbook-page">
-        {selected ? (
-          <section className="fyw-workbook-detail" style={palette(selected)}>
-            <p className="fyw-deck-name">Digital workbook</p>
-            <h1>{selected.name}</h1>
-            <Ornament />
-            <p>{selected.description}</p>
-            <h2>Inside the full workbook</h2>
-            <ul>
-              <li>All 20 guided prompt cards from the collection</li>
-              <li>Reflection questions, letter ideas and ready-to-use phrases</li>
-              <li>Sample letters and space to work on your own messages</li>
-            </ul>
-            <div className="fyw-release">
-              <h2>Coming soon</h2>
-              <p>The full digital workbook is being prepared for release. Purchase and download access will be available here.</p>
-            </div>
-            <Link href={"/messages?deck=" + selected.id} className="fyw-secondary">Back to sample cards</Link>
-          </section>
-        ) : <section className="fyw-intro"><h1>Digital workbooks</h1><p>Choose a collection to explore its two free sample cards.</p><Link href="/messages" className="fyw-primary">Browse collections</Link></section>}
-      </div>
-    </PageShell>
-  );
-}

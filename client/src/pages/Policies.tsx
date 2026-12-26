@@ -4,8 +4,15 @@ const sections = [
   {
     title: "Ordering and payment",
     body: [
-      "The current Mailing Memories service is a $15 handwritten card. Orders are placed through the integrated /send flow.",
+      "A handwritten card costs $15. The mailing and cancellation details below apply to physical cards.",
       "Stripe handles checkout. An order enters production only after payment is verified and the paid order is available in the active order system.",
+    ],
+  },
+  {
+    title: "Digital ebooks",
+    body: [
+      "Digital orders include a personal-use ebook and a printable companion in a ZIP file. No physical item ships. After payment confirmation, a private download link goes to your checkout email.",
+      "We use your purchase email to deliver access and match previous purchases for collection credit. Request a new link from My bookshelf. For help with a download or payment, contact mailingmemoriesboss@gmail.com.",
     ],
   },
   {

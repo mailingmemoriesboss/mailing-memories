@@ -81,7 +81,7 @@ export function Navigation() {
 
   const navLinks = [
     { label: "Plan Ahead", href: "/plan" },
-    { label: "Find Your Words", href: "/messages" },
+    { label: "Find Your Words", href: "/messages" }, { label: "Ebooks", href: "/ebooks" },
     { label: "FAQ", href: "/faq" },
   ];
 
@@ -248,7 +248,7 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <p style={footerLabelStyle}>Information</p>
-            {[{ label: "Send a Card", href: "/send" }, { label: "Plan Ahead", href: "/plan" }, { label: "Find Your Words", href: "/messages" }, { label: "FAQ", href: "/faq" }, { label: "Customer & Privacy Policies", href: "/policies" }].map((link) => (
+            {[{ label: "Send a Card", href: "/send" }, { label: "Plan Ahead", href: "/plan" }, { label: "Find Your Words", href: "/messages" }, { label: "Ebooks", href: "/ebooks" }, { label: "FAQ", href: "/faq" }, { label: "Customer & Privacy Policies", href: "/policies" }].map((link) => (
               <Link key={link.label} href={link.href} className="block no-underline" style={{ padding: "5px 0", fontFamily: "var(--font-sans)", fontSize: "0.84rem", color: "rgba(247,242,235,0.76)" }}>
                 {link.label}
               </Link>
