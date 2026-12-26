@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalam:wght@300;400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@1,400&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -257,3 +257,147 @@ div:has(> div > img[alt="Forever stamp"]) > div:nth-child(4) {
     font-size: 0.76rem !important;
   }
 }
+
+/* Mailing Memories card collection visual system.
+   Reference: final 5x7 print editions, December 26, 2026.
+   Scope to public PageShell; preserve actual handwriting previews and admin UI. */
+.mm-card-brand {
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-serif-secondary: 'Lora', Georgia, serif;
+  --font-sans: 'Lora', Georgia, serif;
+  --font-editorial-italic: 'Merriweather', Georgia, serif;
+  --mm-cream: #fff9ec;
+  --mm-cream-soft: #fff9ec;
+  --mm-cream-deep: #f4e8d3;
+  --mm-paper: #fffdf8;
+  --mm-paper-warm: #fff9ec;
+  --mm-ink: #202f38;
+  --mm-ink-soft: #43515a;
+  --mm-ink-muted: #59636a;
+  --mm-forest: #202f38;
+  --mm-forest-soft: #435c6b;
+  --mm-burgundy: #735131;
+  --mm-burgundy-soft: #997044;
+  --mm-walnut: #493321;
+  --mm-walnut-light: #735131;
+  --mm-line: #d8c8ad;
+  --mm-line-strong: #bf935f;
+  --mm-rule: #bf935f;
+  --mm-gratitude-paper: #fff9ec;
+  --mm-gratitude-accent: #735131;
+  --mm-gratitude-ink: #493321;
+  --mm-hard-season-paper: #f1f4f5;
+  --mm-hard-season-accent: #435c6b;
+  --mm-hard-season-rule: #98abb6;
+  --mm-growth-paper: #f4f0fa;
+  --mm-growth-accent: #66527c;
+  --mm-growth-rule: #b6a6c9;
+  --mm-friendship-paper: #f0f2e8;
+  --mm-friendship-accent: #4c6240;
+  --mm-friendship-rule: #a8b499;
+  --mm-just-because-paper: #fbf2f0;
+  --mm-just-because-accent: #79535f;
+  --mm-just-because-rule: #c39ca4;
+  --mm-shadow-soft: 0 12px 36px rgba(32,47,56,.07);
+  --primary: #202f38;
+  --primary-foreground: #fff9ec;
+  --background: #fff9ec;
+  --foreground: #202f38;
+  --card: #fffdf8;
+  --card-foreground: #202f38;
+  --border: #d8c8ad;
+  --input: #d8c8ad;
+  --ring: #435c6b;
+  color: var(--mm-ink);
+  font-family: var(--font-sans);
+}
+
+.mm-card-brand .mm-card-divider {
+  width: min(100%, 15rem);
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  color: var(--mm-rule);
+  margin: 1.4rem auto;
+  height: 1rem;
+}
+.mm-card-brand .mm-card-divider::before,
+.mm-card-brand .mm-card-divider::after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  flex: 1;
+}
+.mm-card-brand .mm-card-divider > span {
+  display: block;
+  flex: 0 0 .8rem;
+  height: .8rem;
+  background: currentColor;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+.mm-card-brand .mm-card-divider--light { color: #d7bd91; }
+.mm-card-brand .mm-card-divider--left { margin-inline: 0; }
+.mm-card-brand .mm-card-hero h1 {
+  font-weight: 400 !important;
+  line-height: 1.13 !important;
+  letter-spacing: -.025em !important;
+  text-wrap: balance;
+}
+.mm-card-brand .mm-card-hero--centered {
+  text-align: center;
+  max-width: 850px;
+  margin-inline: auto;
+}
+.mm-card-brand .mm-card-hero--centered h1,
+.mm-card-brand .mm-card-hero--centered p {
+  margin-inline: auto !important;
+}
+.mm-card-brand .mm-card-hero--centered .mm-hero-cta,
+.mm-card-brand .mm-card-hero--centered .mm-hero-trust {
+  justify-content: center;
+}
+.mm-card-brand .mm-card-hero--centered .mm-hero-trust { max-width: 690px; margin-inline: auto; }
+.mm-card-brand .mm-card-photo-caption {
+  text-align: center;
+  max-width: 770px;
+  margin-inline: auto !important;
+  font-style: italic;
+}
+.mm-card-brand .mm-card-kicker {
+  font-family: var(--font-serif) !important;
+  font-weight: 600 !important;
+  font-size: .93rem !important;
+  text-transform: none !important;
+  letter-spacing: .045em !important;
+}
+.mm-card-brand .mm-card-home h2 { font-weight: 400 !important; line-height: 1.15 !important; text-wrap: balance; }
+.mm-card-brand .mm-card-home h3 { font-weight: 600 !important; }
+.mm-card-brand .mm-step-card {
+  border: 0 !important;
+  border-top: 1px solid var(--mm-friendship-rule) !important;
+  background: var(--mm-friendship-paper) !important;
+}
+.mm-card-brand .mm-step-card h3 { color: var(--mm-friendship-accent) !important; }
+.mm-card-brand .mm-help-words {
+  border: 1px solid var(--mm-just-because-rule) !important;
+  background: var(--mm-just-because-paper) !important;
+}
+.mm-card-brand .mm-help-plan {
+  border: 1px solid var(--mm-growth-rule) !important;
+  background: var(--mm-growth-paper) !important;
+}
+.mm-card-brand .mm-help-words > p:first-child { color: var(--mm-just-because-accent) !important; }
+.mm-card-brand .mm-help-plan > p:first-child { color: var(--mm-growth-accent) !important; }
+.mm-card-brand .mm-content-no-photo { width: min(100%, 760px); margin-inline: auto; }
+.mm-card-brand .mm-content-no-photo h2 { text-align: center; }
+.mm-card-brand .mm-content-no-photo .mm-card-kicker { text-align: center; }
+.mm-card-brand .mm-card-home section { border-bottom: 1px solid var(--mm-line); }
+
+.mm-card-brand .mm-site-main h1:not(.mm-card-home h1) { font-weight: 400 !important; line-height: 1.15 !important; }
+@media (max-width: 640px) {
+  .mm-card-brand .mm-card-hero h1 { font-size: clamp(2.25rem,9.5vw,3.6rem) !important; }
+  .mm-card-brand .mm-card-divider { width: min(80%, 13rem); }
+  .mm-card-brand .mm-card-hero--centered .mm-hero-trust { row-gap: .55rem; }
+}
+
+.mm-card-brand .mm-page-title-rule { margin-block: .65rem 1.15rem; width: 9rem; }

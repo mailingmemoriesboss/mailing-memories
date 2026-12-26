@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { PageShell, FadeIn } from "@/components/Layout";
+import { CardDivider, PageShell, FadeIn } from "@/components/Layout";
 import {
   Accordion,
   AccordionContent,
@@ -440,6 +440,7 @@ export default function Messages() {
               >
                 Find the Words You've Been Trying to Say
               </h1>
+              <CardDivider className="mm-page-title-rule" />
               <p
                 style={{
                   fontFamily: "var(--font-sans)",

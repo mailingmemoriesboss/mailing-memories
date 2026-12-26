@@ -1,4 +1,4 @@
-import { PageShell, FadeIn } from "@/components/Layout";
+import { CardDivider, PageShell, FadeIn } from "@/components/Layout";
 
 const sections = [
   {
@@ -95,6 +95,7 @@ export default function Policies() {
             >
               Customer & Privacy Policies
             </h1>
+              <CardDivider className="mm-page-title-rule mm-card-divider--left" />
             <p
               style={{
                 margin: 0,

@@ -11,6 +11,10 @@ const TAGLINE_PHRASES = [
   "the thing you meant to say",
 ];
 
+export function CardDivider({ className = "" }: { className?: string }) {
+  return <div className={`mm-card-divider ${className}`} aria-hidden="true"><span /></div>;
+}
+
 export function RotatingTagline() {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -29,7 +33,7 @@ export function RotatingTagline() {
   return (
     <div
       style={{
-        background: "#eee7dc",
+        background: "var(--mm-cream-deep)",
         borderBottom: "1px solid rgba(29,41,33,0.09)",
         color: "var(--mm-forest)",
       }}
@@ -53,9 +57,10 @@ export function RotatingTagline() {
             style={{
               display: "inline-block",
               minWidth: "clamp(150px, 34vw, 245px)",
-              fontFamily: "var(--font-handwriting)",
-              fontSize: "1.08em",
-              color: "var(--mm-pen-blue)",
+              fontFamily: "var(--font-editorial-italic)",
+              fontStyle: "italic",
+              fontSize: "1.06em",
+              color: "var(--mm-gratitude-accent)",
               opacity: visible ? 1 : 0,
               transform: visible ? "translateY(0)" : "translateY(3px)",
               transition: "opacity 260ms ease, transform 260ms ease",
@@ -84,7 +89,7 @@ export function Navigation() {
     <nav
       className="sticky top-0 z-40"
       style={{
-        background: "rgba(250,247,242,0.96)",
+        background: "rgba(255,249,236,0.97)",
         backdropFilter: "blur(14px)",
         borderBottom: "1px solid var(--mm-line)",
       }}
@@ -126,8 +131,8 @@ export function Navigation() {
                   minHeight: "40px",
                   padding: "0 13px",
                   fontFamily: "var(--font-sans)",
-                  fontSize: "0.76rem",
-                  fontWeight: 600,
+                  fontSize: "0.85rem",
+                  fontWeight: 500,
                   color: location === item.href ? "var(--mm-forest)" : "var(--mm-ink-soft)",
                 }}
               >
@@ -230,6 +235,7 @@ export function Footer() {
   return (
     <footer style={{ background: "var(--mm-forest)", color: "#f7f2eb", padding: "50px 24px 28px" }}>
       <div className="max-w-[1180px] mx-auto">
+        <CardDivider className="mm-card-divider--light" />
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
           <div className="md:col-span-5">
             <Link href="/" className="block no-underline" style={{ margin: "0 0 12px", maxWidth: "300px" }}>
@@ -299,10 +305,10 @@ const footerFinePrintStyle = {
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "var(--mm-cream-soft)" }}>
+    <div className="mm-card-brand min-h-screen flex flex-col" style={{ background: "var(--mm-cream-soft)" }}>
       <RotatingTagline />
       <Navigation />
-      <main className="flex-1">{children}</main>
+      <main className="mm-site-main flex-1">{children}</main>
       <Footer />
     </div>
   );

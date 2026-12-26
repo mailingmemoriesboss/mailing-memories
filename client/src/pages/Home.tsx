@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { FadeIn, PageShell } from "@/components/Layout";
+import { CardDivider, FadeIn, PageShell } from "@/components/Layout";
 
 const IMAGES = {
   handwriting: "https://d2xsxph8kpxj0f.cloudfront.net/310519663484498190/ifTVcC46pxwbsRUrB4cX6i/hand-writing-today_baf52ba5.png",
@@ -37,16 +37,16 @@ const secondaryButton: React.CSSProperties = {
 function Hero() {
   const [photoFailed, setPhotoFailed] = useState(false);
   return (
-    <section
+    <section className="mm-card-hero"
       style={{
-        padding: "clamp(56px, 8vw, 108px) 24px clamp(64px, 8vw, 96px)",
+        padding: "clamp(46px, 7vw, 82px) 24px clamp(48px, 7vw, 80px)",
         background: "var(--mm-cream-soft)",
       }}
     >
       <div className={`max-w-[1180px] mx-auto grid grid-cols-1 ${photoFailed ? "" : "lg:grid-cols-12"} gap-10 lg:gap-16 items-center`}>
-        <div className={photoFailed ? "max-w-[760px]" : "lg:col-span-7"}>
+        <div className={photoFailed ? "mm-card-hero--centered" : "lg:col-span-7"}>
           <FadeIn>
-            <p
+            <p className="mm-card-kicker"
               style={{
                 margin: "0 0 18px",
                 fontFamily: "var(--font-sans)",
@@ -62,20 +62,22 @@ function Hero() {
           </FadeIn>
 
           <FadeIn delay={0.05}>
+            <CardDivider className={photoFailed ? "" : "mm-card-divider--left"} />
             <h1
               style={{
                 margin: "0 0 24px",
-                maxWidth: "760px",
+                maxWidth: "850px",
                 fontFamily: "var(--font-serif)",
-                fontSize: "clamp(3rem, 7vw, 5.4rem)",
+                fontSize: "clamp(2.75rem, 6vw, 4.8rem)",
                 fontWeight: 600,
                 lineHeight: 0.98,
                 letterSpacing: "-0.035em",
                 color: "var(--mm-forest)",
               }}
             >
-              Your words. Handwritten and mailed for you.
+              Your words. <span style={{ color: "var(--mm-gratitude-accent)" }}>Handwritten</span> and mailed for you.
             </h1>
+            <CardDivider className={photoFailed ? "" : "mm-card-divider--left"} />
           </FadeIn>
 
           <FadeIn delay={0.1}>
@@ -94,7 +96,7 @@ function Hero() {
           </FadeIn>
 
           <FadeIn delay={0.15}>
-            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="mm-hero-cta flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
               <Link href="/send" className="inline-flex items-center justify-center" style={primaryButton}>
                 Send a Card — $15
               </Link>
@@ -106,7 +108,7 @@ function Hero() {
 
           <FadeIn delay={0.2}>
             <div
-              className="flex flex-wrap gap-x-5 gap-y-2"
+              className="mm-hero-trust flex flex-wrap gap-x-5 gap-y-2"
               style={{
                 marginTop: "26px",
                 paddingTop: "22px",
@@ -125,7 +127,7 @@ function Hero() {
         </div>
 
         {photoFailed ? (
-          <p style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.85rem", lineHeight: 1.6, color: "var(--mm-ink-muted)" }}>
+          <p className="mm-card-photo-caption" style={{ margin: 0, fontFamily: "var(--font-sans)", fontSize: "0.85rem", lineHeight: 1.6, color: "var(--mm-ink-muted)" }}>
             Every order is prepared one card at a time — not printed from a handwriting font or written by a robot.
           </p>
         ) : (
@@ -187,11 +189,11 @@ function HowItWorks() {
   ];
 
   return (
-    <section id="how-it-works" style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "#ffffff" }}>
+    <section id="how-it-works" style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "var(--mm-paper)" }}>
       <div className="max-w-[1180px] mx-auto">
         <FadeIn>
           <div style={{ maxWidth: "700px", marginBottom: "38px" }}>
-            <p
+            <p className="mm-card-kicker"
               style={{
                 margin: "0 0 10px",
                 fontFamily: "var(--font-sans)",
@@ -222,7 +224,7 @@ function HowItWorks() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {steps.map((step, index) => (
             <FadeIn key={step.number} delay={0.05 * index}>
-              <div
+              <div className="mm-step-card"
                 style={{
                   height: "100%",
                   padding: "28px",
@@ -308,9 +310,9 @@ function WhatYouReceive() {
         </div>
 
         )}
-        <div className={photoFailed ? "max-w-[760px]" : "lg:col-span-6 order-1 lg:order-2"}>
+        <div className={photoFailed ? "mm-content-no-photo" : "lg:col-span-6 order-1 lg:order-2"}>
           <FadeIn>
-            <p
+            <p className="mm-card-kicker"
               style={{
                 margin: "0 0 10px",
                 fontFamily: "var(--font-sans)",
@@ -382,7 +384,7 @@ function HumanSection() {
     <section style={{ padding: "clamp(64px, 8vw, 98px) 24px", background: "var(--mm-forest)" }}>
       <div className="max-w-[900px] mx-auto text-center">
         <FadeIn>
-          <p
+          <p className="mm-card-kicker"
             style={{
               margin: "0 0 12px",
               fontFamily: "var(--font-sans)",
@@ -408,6 +410,7 @@ function HumanSection() {
           >
             The message is yours. The handwriting is human.
           </h2>
+          <CardDivider className="mm-card-divider--light" />
           <p
             style={{
               margin: "0 auto",
@@ -428,11 +431,11 @@ function HumanSection() {
 
 function HelpfulExtras() {
   return (
-    <section style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "#ffffff" }}>
+    <section style={{ padding: "clamp(64px, 8vw, 96px) 24px", background: "var(--mm-hard-season-paper)" }}>
       <div className="max-w-[1180px] mx-auto">
         <FadeIn>
           <div style={{ maxWidth: "680px", marginBottom: "34px" }}>
-            <p
+            <p className="mm-card-kicker"
               style={{
                 margin: "0 0 10px",
                 fontFamily: "var(--font-sans)",
@@ -462,7 +465,7 @@ function HelpfulExtras() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FadeIn delay={0.05}>
-            <div style={{ height: "100%", padding: "30px", border: "1px solid var(--mm-line)", background: "var(--mm-cream-soft)" }}>
+            <div className="mm-help-words" style={{ height: "100%", padding: "30px", border: "1px solid var(--mm-line)", background: "var(--mm-cream-soft)" }}>
               <p style={{ margin: "0 0 8px", fontFamily: "var(--font-serif)", fontSize: "1.65rem", fontWeight: 600, color: "var(--mm-forest)" }}>
                 Find Your Words
               </p>
@@ -476,7 +479,7 @@ function HelpfulExtras() {
           </FadeIn>
 
           <FadeIn delay={0.08}>
-            <div style={{ height: "100%", padding: "30px", border: "1px solid var(--mm-line)", background: "var(--mm-cream-soft)" }}>
+            <div className="mm-help-plan" style={{ height: "100%", padding: "30px", border: "1px solid var(--mm-line)", background: "var(--mm-cream-soft)" }}>
               <p style={{ margin: "0 0 8px", fontFamily: "var(--font-serif)", fontSize: "1.65rem", fontWeight: 600, color: "var(--mm-forest)" }}>
                 Plan Ahead
               </p>
@@ -530,12 +533,13 @@ function FinalCTA() {
     <section style={{ padding: "clamp(70px, 9vw, 110px) 24px", background: "var(--mm-cream-deep)" }}>
       <div className="max-w-[780px] mx-auto text-center">
         <FadeIn>
-          <p style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--mm-burgundy)" }}>
+          <p className="mm-card-kicker" style={{ margin: "0 0 10px", fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--mm-burgundy)" }}>
             $15 · postage included
           </p>
           <h2 style={{ margin: "0 0 18px", fontFamily: "var(--font-serif)", fontSize: "clamp(2.35rem, 6vw, 4.2rem)", fontWeight: 600, lineHeight: 1.04, color: "var(--mm-forest)" }}>
             Send the message you keep meaning to send.
           </h2>
+          <CardDivider />
           <p style={{ margin: "0 auto 28px", maxWidth: "620px", fontFamily: "var(--font-sans)", fontSize: "0.98rem", lineHeight: 1.75, color: "var(--mm-ink-soft)" }}>
             Write it now. I’ll handle the handwriting, envelope, postage, and mailing.
           </p>
@@ -551,6 +555,7 @@ function FinalCTA() {
 export default function Home() {
   return (
     <PageShell>
+      <div className="mm-card-home">
       <Hero />
       <HowItWorks />
       <WhatYouReceive />
@@ -558,6 +563,7 @@ export default function Home() {
       <HelpfulExtras />
       <TrustAndPolicies />
       <FinalCTA />
+      </div>
     </PageShell>
   );
 }

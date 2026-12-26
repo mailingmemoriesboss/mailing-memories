@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
-import { PageShell, FadeIn } from "@/components/Layout";
+import { CardDivider, PageShell, FadeIn } from "@/components/Layout";
 
 /* Free starter lines for the live helper experience. Future set/deck names are
  * intentionally not exposed here as current products. */
@@ -117,6 +117,7 @@ export default function PlanLetter() {
             >
               Plan a card
             </h1>
+              <CardDivider className="mm-page-title-rule mm-card-divider--left" />
           </FadeIn>
           <FadeIn delay={0.1}>
             <p
