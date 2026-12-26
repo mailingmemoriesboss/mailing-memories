@@ -13,7 +13,7 @@ import AdminOrderDetail from "./pages/AdminOrderDetail";
 import FAQ from "./pages/FAQ";
 import Policies from "./pages/Policies";
 import PlanLetter from "./pages/PlanLetter";
-import Messages from "./pages/Messages";
+import Messages, { WorkbookPreview } from "./pages/Messages";
 import "./send-progress-labels.css";
 
 function Router() {
@@ -23,6 +23,7 @@ function Router() {
       <Route path={"/send"} component={SendCard} />
       <Route path={"/order-confirmed"} component={OrderConfirmed} />
       <Route path={"/messages"} component={Messages} />
+      <Route path={"/workbooks/:deck"} component={WorkbookPreview} />
       <Route path={"/admin/orders"} component={AdminOrders} />
       <Route path={"/admin/order"} component={AdminOrderDetail} />
       <Route path={"/faq"} component={FAQ} />
