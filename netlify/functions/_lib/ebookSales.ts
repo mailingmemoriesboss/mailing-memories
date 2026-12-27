@@ -14,7 +14,7 @@ const sha = (v:string | Buffer) => createHash("sha256").update(v).digest("hex");
 const owner = (email:string) => sha(email.trim().toLowerCase());
 const origin = "https://mailingmemories.com";
 const priceId = (id:string) => env("EBOOK_PRICE_"+id.toUpperCase().replaceAll("-","_"));
-export const ready = () => env("CONTEXT")==="production" && env("EBOOK_SALES_ENABLED")==="true" &&
+export const ready = () => env("EBOOK_SALES_ENABLED")==="true" &&
   ["STRIPE_SECRET_KEY","STRIPE_WEBHOOK_SECRET","SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","RESEND_API_KEY","ORDER_EMAIL_FROM"].every(k=>!!env(k)) &&
   skus.every(id=>priceId(id).startsWith("price_"));
 async function db(path:string, body?:object, method=body?"POST":"GET") {
@@ -80,7 +80,7 @@ export async function fulfillBook(s:Stripe.Checkout.Session) {
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 const reply=(body:object,status=200)=>Response.json(body,{status,headers});
 export async function handleBook(req:Request){
-  if(req.method==="GET")return reply({enabled:ready()});
+  if(req.method==="GET")return reply({enabled:new URL(req.url).origin===origin && ready()});
   if(req.method!=="POST" || !ready() || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin ||
     !req.headers.get("content-type")?.startsWith("application/json"))return reply({error:"Unavailable"},403);
   try{
