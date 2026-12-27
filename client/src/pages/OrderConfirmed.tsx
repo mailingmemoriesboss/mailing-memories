@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useLocation } from "wouter";
-import { PageShell, FadeIn } from "@/components/Layout";
+import { CardDivider, PageShell, FadeIn } from "@/components/Layout";
 
 type ConfirmationData = {
   orderId?: string;
@@ -79,6 +79,7 @@ export default function OrderConfirmed() {
               >
                 Your card is confirmed.
               </h1>
+              <CardDivider className="mm-page-title-rule mm-card-divider--left" />
 
               <p
                 style={{

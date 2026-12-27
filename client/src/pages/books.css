@@ -1,0 +1,33 @@
+.book-shop{max-width:1100px;margin:auto;padding:clamp(30px,5vw,64px) 22px;color:#263344;font-family:var(--font-sans);line-height:1.65}
+.book-shop :is(h1,h2,h3){font-family:var(--font-serif);font-weight:500;line-height:1.15;text-wrap:balance;color:inherit}
+.book-shop h1,.book-feature h2{font-size:clamp(2.2rem,4.5vw,3.65rem)}
+.book-shop p{margin:15px 0;text-wrap:pretty}
+.book-heading,.book-shop .book-foot,.book-shop .book-help{text-align:center;max-width:660px;margin:0 auto 36px}
+.book-heading h1,.book-foot h2{margin-bottom:20px}
+.book-shop .book-foot{margin:40px auto 24px}
+.book-feature{display:grid;grid-template-columns:minmax(200px,32%) 1fr;align-items:center;gap:clamp(26px,5vw,64px);padding:clamp(22px,4vw,46px);border:1px solid #b19a74;background:var(--book-paper);color:var(--book-ink);max-width:920px;margin:auto;text-align:center}
+.book-feature a:not(.book-btn),.book-help a,.book-heading a,.book-back{text-decoration:underline;text-underline-offset:4px;color:inherit}
+.book-shop .book-cover{width:100%;max-width:310px;height:auto;margin:auto;display:block;box-shadow:1px 3px 5px #43321e1a,4px 10px 25px #4834211a;border:1px solid #56402b2e}
+.book-shop .book-btn{display:inline-flex;align-items:center;justify-content:center;color:white;background:var(--book-ink,#263344);font-size:.95rem;min-height:48px;padding:11px 23px;border:0;border-radius:5px;font-weight:600;text-decoration:none;cursor:pointer}
+.book-shop .book-btn:disabled{opacity:.62;cursor:wait}
+.book-shop .book-fine,.book-shop .book-help{font-size:.86rem}
+.book-label,.book-foot h2{text-align:center;font-size:clamp(1.7rem,3.5vw,2.4rem)}
+.book-label{margin:42px auto 25px}
+.book-grid,.book-titles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.book-item{display:flex;flex-direction:column;text-align:center;color:var(--book-ink);text-decoration:none}
+.book-shop .book-item img{margin:0 auto 18px}
+.book-item h3{font-size:1.3rem}
+.book-item p{font-size:.9rem;margin:12px auto 18px}
+.book-item span{margin-top:auto;text-decoration:underline;text-underline-offset:5px;font-size:.9rem;font-weight:600}
+.book-titles a{background:var(--book-paper);text-align:center;color:var(--book-ink);border:1px solid var(--book-accent);padding:12px 6px;display:grid;align-items:center;font-size:.92rem}
+.book-back{display:block;width:fit-content;margin:0 auto 18px}
+.book-detail{grid-template-columns:minmax(225px,37%) 1fr}
+.book-detail ul{list-style:disc;padding-left:20px;text-align:left;font-size:.95rem}
+.book-detail li{margin-bottom:6px}
+.book-price{display:block;margin:20px auto 12px;font-size:1.25rem}
+.book-shop .book-status{color:var(--book-accent);font-style:italic;margin:6px auto}
+.book-kicker{font-size:.84rem;letter-spacing:.07em;color:var(--book-accent)}
+.book-heading input{display:block;border:1px solid #735131;margin:8px auto 18px;padding:12px;width:min(100%,360px);background:white}
+.book-shop :is(a,button,input):focus-visible{outline:3px solid #855e37;outline-offset:4px}
+@media(max-width:900px){.book-grid,.book-titles{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px}}
+@media(max-width:680px){.book-shop{padding:30px 16px}.book-feature{grid-template-columns:1fr;gap:24px}.book-feature .book-cover{max-width:190px}.book-grid,.book-titles{grid-template-columns:repeat(2,minmax(0,1fr))}.book-item h3{font-size:1.15rem}.book-item p{font-size:.85rem}.book-item span{font-size:.83rem}.book-shop h1,.book-feature h2{font-size:2.15rem}.book-detail .book-kicker{margin-top:0}.book-titles a:last-child,.book-item:last-child{grid-column:1/-1;width:calc(50% - 7px);justify-self:center}}

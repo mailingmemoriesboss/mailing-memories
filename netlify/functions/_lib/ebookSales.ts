@@ -1,0 +1,128 @@
+import Stripe from "stripe";
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { skus, master, singles, quote, accessFor } from "../../../shared/ebooks";
+const checksums: Record<string,string> = {
+  "the-long-friendship": "171faf8104197fb3240dbc6b5ecad471671602ce04506e6f9a2ae5f59dbb2ffc",
+  "growth-and-pride": "77e1f0aeaccbe1305abbeb2d57d9aa824a54fb57955a88a30354af080922d2db",
+  "in-the-hard-season": "aa6a688495d6ff742bde115bc6e81c3dc60eb8a61a33cccec495e3903390190d",
+  "just-because": "b6dfc26fd74fece43b859343ec90c38b6c7f460d0cd72f9ce9f65e473f6be48e",
+  "complete-collection": "2ba40ce73e40103b52a5043a79d7c8d95cfffafeacba166dda2404ea9f3524fe",
+  "gratitude": "2f4328c2d0b3586795265ca9c0cc8b3cf365053d22be34d2d55d940069b06f40"
+};
+const env = (key:string) => Netlify.env.get(key) || "";
+const sha = (v:string | Buffer) => createHash("sha256").update(v).digest("hex");
+const owner = (email:string) => sha(email.trim().toLowerCase());
+const origin = "https://mailingmemories.com";
+const priceId = (id:string) => env("EBOOK_PRICE_"+id.toUpperCase().replaceAll("-","_"));
+export const ready = () => env("CONTEXT")==="production" && env("EBOOK_SALES_ENABLED")==="true" &&
+  ["STRIPE_SECRET_KEY","STRIPE_WEBHOOK_SECRET","SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","RESEND_API_KEY","ORDER_EMAIL_FROM"].every(k=>!!env(k)) &&
+  skus.every(id=>priceId(id).startsWith("price_"));
+async function db(path:string, body?:object, method=body?"POST":"GET") {
+  const key=env("SUPABASE_SERVICE_ROLE_KEY");
+  const res=await fetch(env("SUPABASE_URL").replace(/\/$/,"")+"/rest/v1/mm_ebook_"+path,{
+    method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates,return=minimal"},
+    body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(8000)
+  });
+  if(!res.ok) throw Error("Book storage unavailable");
+  return method==="GET"?await res.json():null;
+}
+async function sendAccess(email:string,receipt?:string) {
+  const key=owner(email);
+  if (!receipt) {
+    const since=encodeURIComponent(new Date(Date.now()-120000).toISOString());
+    if ((await db("access?select=token_hash&owner_hash=eq."+key+"&requested_at=gt."+since+"&limit=1")).length) return;
+    if (!(await db("receipts?select=sku&owner_hash=eq."+key+"&limit=1")).length) return;
+  }
+  const token=receipt?createHmac("sha256",env("SUPABASE_SERVICE_ROLE_KEY")).update("mm-ebook-access:"+receipt).digest("hex"):randomBytes(32).toString("hex");
+  await db("access?on_conflict=token_hash",{owner_hash:key,token_hash:sha(token),expires_at:new Date(Date.now()+7*86400000).toISOString()});
+  const res=await fetch("https://api.resend.com/emails",{method:"POST",
+    headers:{...(receipt?{"Idempotency-Key":"ebook-"+receipt}:{}),Authorization:"Bearer "+env("RESEND_API_KEY"),"Content-Type":"application/json"},
+    body:JSON.stringify({from:env("ORDER_EMAIL_FROM"),to:[email],subject:"Your Mailing Memories ebooks",
+      text:"Open your private bookshelf to download your ebooks and printable pages.\n\n"+origin+"/ebooks/library#"+token+"\n\nThis private link expires in seven days. Keep it to yourself. You can request another at "+origin+"/ebooks/library.\n\nEach ZIP contains two PDFs for personal use. For help, email mailingmemoriesboss@gmail.com."}),
+    signal:AbortSignal.timeout(6500)});
+  if(!res.ok) throw Error("Book email unavailable");
+}
+async function entitled(stripe:Stripe, key:string) {
+  const rows=await db("receipts?select=sku,payment_id,amount,credited&owner_hash=eq."+key);
+  const eligible=await Promise.all(rows.map(async (r:any)=>{
+    const pi=await stripe.paymentIntents.retrieve(r.payment_id,{expand:["latest_charge"]});
+    const c=pi.latest_charge as Stripe.Charge;
+    return pi.status==="succeeded" && pi.currency==="usd" && pi.amount_received===r.amount &&
+      c && c.paid && !c.disputed && !c.refunded && c.amount_refunded===0 ? r : null;
+  }));
+  const ids=eligible.filter(r=>r&&singles.includes(r.sku)).map(r=>r.sku);
+  if(eligible.some(r=>r?.sku===master && r.credited.every((id:string)=>ids.includes(id))))ids.push(master);
+  return accessFor(ids);
+}
+export async function fulfillBook(s:Stripe.Checkout.Session) {
+  if(s.payment_status!=="paid")return;
+  const meta=s.metadata || {}, sku=meta.sku, email=s.customer_details?.email || s.customer_email;
+  const credited=meta.credited?meta.credited.split(","):[];
+  if(!email || !skus.includes(sku) || meta.edition!=="r1" || s.mode!=="payment" ||
+    s.currency!=="usd" || typeof s.payment_intent!=="string" || !s.livemode ||
+    (meta.owner && owner(email)!==meta.owner) || (credited.length&&!meta.owner) ||
+    s.amount_subtotal!==quote(sku,credited) || !s.amount_total ||
+    !s.total_details || (meta.taxBehavior==="off"
+      ? s.automatic_tax?.enabled!==false || s.total_details.amount_tax!==0
+      : s.automatic_tax?.status!=="complete") ||
+    s.total_details.amount_discount!==0 || (s.total_details.amount_shipping??0)!==0 ||
+    s.amount_total!==s.amount_subtotal+(meta.taxBehavior==="exclusive"?s.total_details.amount_tax:0) ||
+    !["off","inclusive","exclusive"].includes(meta.taxBehavior))throw Error("Invalid ebook payment");
+  await db("receipts?on_conflict=session_id",{session_id:s.id,owner_hash:owner(email),sku,amount:s.amount_total,
+    payment_id:s.payment_intent,credited});
+  const path="receipts?session_id=eq."+encodeURIComponent(s.id);
+  const [row]=await db(path+"&select=delivered_at");
+  if(!row)throw Error("Receipt unavailable");
+  if(row.delivered_at)return;
+  await sendAccess(email,s.id);
+  await db(path,{delivered_at:new Date().toISOString()},"PATCH");
+}
+const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
+const reply=(body:object,status=200)=>Response.json(body,{status,headers});
+export async function handleBook(req:Request){
+  if(req.method==="GET")return reply({enabled:ready()});
+  if(req.method!=="POST" || !ready() || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin ||
+    !req.headers.get("content-type")?.startsWith("application/json"))return reply({error:"Unavailable"},403);
+  try{
+    const {action,token,sku,email}=await req.json();
+    if(action==="recover"){
+      if(typeof email==="string" && email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))await sendAccess(email);
+      return reply({ok:true});
+    }
+    const stripe=new Stripe(env("STRIPE_SECRET_KEY"));
+    let owned:string[]=[],key="";
+    if(token){
+      if(typeof token!=="string" || !/^[a-f0-9]{64}$/.test(token))return reply({},401);
+      const [row]=await db("access?select=owner_hash&token_hash=eq."+sha(token)+"&expires_at=gt."+encodeURIComponent(new Date().toISOString()));
+      if(!row)return reply({},401);
+      key=row.owner_hash;
+      owned=await entitled(stripe,key);
+    }
+    if(action==="library"&&key)return reply({owned,due:quote(master,owned)});
+    if(!skus.includes(sku))return reply({},400);
+    if(action==="download" && owned.includes(sku)){
+      const [file]=await db("files?select=payload&edition=eq."+sku+"-r1");
+      const bytes=Buffer.from(file.payload,"base64");
+      if(sha(bytes)!==checksums[sku])throw Error("File mismatch");
+      return new Response(bytes,{headers:{...headers,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="Mailing-Memories-'+sku+'.zip"'}});
+    }
+    if(action!=="checkout")return reply({},403);
+    const amount=quote(sku,owned);
+    if(!amount)return reply({owned,due:0});
+    const [file]=await db("files?select=sha256&edition=eq."+sku+"-r1");
+    if(file?.sha256!==checksums[sku])throw Error("Missing edition");
+    const price=await stripe.prices.retrieve(priceId(sku));
+    if(!price.active || price.currency!=="usd" || price.type!=="one_time" || price.unit_amount!==quote(sku,[]))throw Error("Price mismatch");
+    const credited=sku===master?singles.filter(id=>owned.includes(id)):[];
+    if(key && (typeof email!=="string" || owner(email)!==key))return reply({},422);
+    const taxEnabled=env("EBOOK_AUTOMATIC_TAX")==="true";
+    const behavior=taxEnabled?price.tax_behavior:"off";
+    if(behavior!=="off" && behavior!=="exclusive" && behavior!=="inclusive")throw Error("Missing price tax behavior");
+    const metadata={taxBehavior:behavior,orderFlow:"ebook-r1",edition:"r1",sku,owner:key,credited:credited.join(",")};
+    const line=credited.length?{price_data:{...(behavior==="off"?{}:{tax_behavior:behavior}),currency:"usd",product:price.product as string,unit_amount:amount},quantity:1}:{price:price.id,quantity:1};
+    const session=await stripe.checkout.sessions.create({mode:"payment",automatic_tax:{enabled:taxEnabled},line_items:[line],metadata,
+      payment_intent_data:{metadata},customer_email:key?email.trim():undefined,
+      success_url:origin+"/ebooks/thanks",cancel_url:origin+"/workbooks/"+sku});
+    return reply({url:session.url});
+  }catch{return reply({error:"Please try again or contact Mailing Memories."},503)}
+}
