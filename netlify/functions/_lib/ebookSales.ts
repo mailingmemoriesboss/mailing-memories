@@ -61,7 +61,11 @@ export async function fulfillBook(s:Stripe.Checkout.Session) {
   if(!email || !skus.includes(sku) || meta.edition!=="r1" || s.mode!=="payment" ||
     s.currency!=="usd" || typeof s.payment_intent!=="string" || !s.livemode ||
     (meta.owner && owner(email)!==meta.owner) || (credited.length&&!meta.owner) ||
-    s.amount_total!==quote(sku,credited) || !s.amount_total)throw Error("Invalid ebook payment");
+    s.amount_subtotal!==quote(sku,credited) || !s.amount_total ||
+    s.automatic_tax?.status!=="complete" || !s.total_details ||
+    s.total_details.amount_discount!==0 || (s.total_details.amount_shipping??0)!==0 ||
+    s.amount_total!==s.amount_subtotal+(meta.taxBehavior==="exclusive"?s.total_details.amount_tax:0) ||
+    !["inclusive","exclusive"].includes(meta.taxBehavior))throw Error("Invalid ebook payment");
   await db("receipts?on_conflict=session_id",{session_id:s.id,owner_hash:owner(email),sku,amount:s.amount_total,
     payment_id:s.payment_intent,credited});
   const path="receipts?session_id=eq."+encodeURIComponent(s.id);
@@ -109,9 +113,11 @@ export async function handleBook(req:Request){
     if(!price.active || price.currency!=="usd" || price.type!=="one_time" || price.unit_amount!==quote(sku,[]))throw Error("Price mismatch");
     const credited=sku===master?singles.filter(id=>owned.includes(id)):[];
     if(key && (typeof email!=="string" || owner(email)!==key))return reply({},422);
-    const metadata={orderFlow:"ebook-r1",edition:"r1",sku,owner:key,credited:credited.join(",")};
-    const line=credited.length?{price_data:{currency:"usd",product:price.product as string,unit_amount:amount},quantity:1}:{price:price.id,quantity:1};
-    const session=await stripe.checkout.sessions.create({mode:"payment",line_items:[line],metadata,
+    const behavior=price.tax_behavior;
+    if(behavior!=="exclusive" && behavior!=="inclusive")throw Error("Missing price tax behavior");
+    const metadata={taxBehavior:behavior,orderFlow:"ebook-r1",edition:"r1",sku,owner:key,credited:credited.join(",")};
+    const line=credited.length?{price_data:{tax_behavior:behavior,currency:"usd",product:price.product as string,unit_amount:amount},quantity:1}:{price:price.id,quantity:1};
+    const session=await stripe.checkout.sessions.create({mode:"payment",automatic_tax:{enabled:true},line_items:[line],metadata,
       payment_intent_data:{metadata},customer_email:key?email.trim():undefined,
       success_url:origin+"/ebooks/thanks",cancel_url:origin+"/workbooks/"+sku});
     return reply({url:session.url});
