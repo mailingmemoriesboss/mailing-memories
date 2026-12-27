@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+Disallow: /.netlify/functions/
+Disallow: /order-confirmed
+Disallow: /ebooks/library
+Disallow: /ebooks/thanks
+Disallow: /404
+
+Sitemap: https://mailingmemories.com/sitemap.xml
