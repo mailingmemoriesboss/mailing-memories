@@ -91,7 +91,7 @@ export default function Messages() {
           <section className="fyw-workbook">
             <div>
               <h2>Continue with the digital workbook</h2>
-              <p>Get all 20 cards in {deck.name}, four sample letters and a printable pack.</p>
+              <p>Get all 20 cards in {deck.name}, eight sample letters and a printable pack.</p>
             </div>
             <Link href={workbookPath(deck)} className="fyw-primary">Explore the ebook</Link>
             <Link href="/ebooks" className="fyw-text-button">See all five ebooks and the complete collection</Link>
