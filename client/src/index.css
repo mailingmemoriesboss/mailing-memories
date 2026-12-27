@@ -460,3 +460,36 @@ div:has(> div > img[alt="Forever stamp"]) > div:nth-child(4) {
   .mm-card-brand .mm-hero-single { row-gap: 20px; }
   .mm-card-brand .mm-section-intro { margin-bottom: 28px !important; }
 }
+
+/* Cream navigation, ink-blue introductions and a matching closing panel. */
+.mm-card-brand :is(.mm-card-hero, header.book-heading, .fyw-intro, .mm-site-footer) {
+  --mm-rule: #dbc398;
+  --mm-ink-soft: #eee9df;
+  --mm-ink-muted: #d4d9d8;
+  --mm-gratitude-accent: #ead1a4;
+  --mm-burgundy: #ead1a4;
+  --mm-line: #837b69;
+  background: #202f38 !important;
+  color: #fff9ec !important;
+}
+.mm-card-brand :is(.fyw-page, .book-shop):has(> :is(.fyw-intro, header.book-heading)) { padding-top: 0; }
+.mm-card-brand :is(header.book-heading, .fyw-intro) {
+  padding-block: clamp(36px,5vw,64px);
+  box-shadow: 0 0 0 100vmax #202f38;
+  clip-path: inset(0 -100vmax);
+  text-wrap: balance;
+}
+.mm-card-brand :is(header.book-heading,.fyw-intro) p { color: #eee9df; margin-bottom: 0; }
+.mm-card-brand .mm-card-hero :is(h1,figcaption) { color: #fff9ec !important; }
+.mm-card-brand .mm-hero-cta a:first-child { background: #fff9ec !important; color: #202f38 !important; }
+.mm-card-brand .mm-hero-cta a + a { background: transparent !important; color: #fff9ec !important; border-color: #dbc398 !important; }
+.mm-card-brand .mm-hero-cta a:hover { text-decoration: underline !important; text-underline-offset: 4px; }
+.mm-card-brand .mm-site-footer { border-top: 1px solid #dbc398; }
+.mm-card-brand .mm-footer-grid > div:not(.mm-footer-brand) > p:first-child { color: #dbc398 !important; }
+.mm-card-brand .mm-site-footer a:hover { text-decoration: underline !important; }
+@media (max-width: 1023px) {
+  .mm-card-brand .mm-card-hero { text-align: center; }
+  .mm-card-brand .mm-card-hero :is(h1,p,.mm-card-divider,figure) { margin-inline: auto !important; }
+  .mm-card-brand .mm-card-hero figure { max-width: 440px; }
+  .mm-card-brand .mm-card-hero :is(.mm-hero-cta,.mm-hero-trust) { justify-content: center; }
+}
