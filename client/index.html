@@ -19,6 +19,24 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      // Campaign attribution is limited to the known public ebook experiment.
+      // Never forward arbitrary query values, tokens, email addresses, or checkout IDs.
+      const campaign = new URLSearchParams(window.location.search);
+      const publicEbookPage = window.location.pathname === '/ebooks' ||
+        /^\/workbooks\/(gratitude|in-the-hard-season|growth-and-pride|just-because|the-long-friendship|complete-collection)$/.test(window.location.pathname);
+      const source = campaign.get('utm_source');
+      const content = campaign.get('utm_content');
+      if (publicEbookPage && ['facebook', 'instagram'].includes(source) &&
+          campaign.get('utm_medium') === 'organic_social' &&
+          campaign.get('utm_campaign') === 'ebook_discovery' &&
+          ['gratitude', 'friendship', 'complete_collection'].includes(content)) {
+        gtag('set', {
+          campaign_source: source,
+          campaign_medium: 'organic_social',
+          campaign_name: 'ebook_discovery',
+          campaign_content: content
+        });
+      }
       // Do not include payment/session IDs or other query parameters in the initial page URL.
       gtag('config', 'G-K7WH9BXJ2G', {
         page_location: window.location.origin + window.location.pathname
