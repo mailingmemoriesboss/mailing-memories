@@ -286,6 +286,7 @@ export default function SendCardPreview() {
   const [returnZip, setReturnZip] = useState("");
 
   const [contactEmail, setContactEmail] = useState("");
+  const [promotionCode, setPromotionCode] = useState("");
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -439,7 +440,7 @@ sessionStorage.setItem("mailingMemoriesConfirmation", JSON.stringify({
       const checkoutResponse = await fetch("/api/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contactEmail, order: pendingOrder }),
+        body: JSON.stringify({ contactEmail, order: pendingOrder, promotionCode }),
       });
       const checkoutData = await checkoutResponse.json();
       if (!checkoutResponse.ok) throw new Error(checkoutData?.error || "Secure payment could not be started. Please try again.");
@@ -578,6 +579,9 @@ localStorage.setItem("mailingMemoriesPendingOrder", JSON.stringify({ checkoutRef
 
                     {submitError && <div style={{ marginTop: "16px", padding: "11px 12px", border: "1px solid rgba(125,63,63,0.2)", borderRadius: "7px", background: "rgba(125,63,63,0.06)", fontFamily: "var(--font-sans)", fontSize: "0.78rem", lineHeight: 1.55, color: "#713b3b" }}>{submitError}</div>}
 
+                    <label style={{...labelStyle,marginTop:"16px"}}>Promotion code (optional)
+                      <input type="text" value={promotionCode} onChange={e=>setPromotionCode(e.target.value)} disabled={isSubmitting} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} placeholder="Enter code" style={{...fieldStyle,marginTop:"6px"}} />
+                    </label>
                     <button
                       type="button"
                       disabled={!reviewReady || isSubmitting}

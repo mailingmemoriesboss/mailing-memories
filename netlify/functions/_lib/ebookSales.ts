@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { promotionDiscount, InvalidPromotionCode } from "./promotionDiscount";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { skus, master, singles, quote, accessFor } from "../../../shared/ebooks";
 // R3 download assets are versioned separately; the existing r1 receipt/payment contract stays unchanged.
@@ -106,7 +107,7 @@ export async function handleBook(req:Request){
   if(req.method!=="POST" || !ready() || new URL(req.url).origin!==origin || req.headers.get("origin")!==origin ||
     !req.headers.get("content-type")?.startsWith("application/json"))return reply({error:"Unavailable"},403);
   try{
-    const {action,token,sku,email}=await req.json();
+    const {action,token,sku,email,promotionCode}=await req.json();
     if(action==="recover"){
       if(typeof email==="string" && email.length<=254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))await sendAccess(email);
       return reply({ok:true});
@@ -142,9 +143,10 @@ export async function handleBook(req:Request){
     if(behavior!=="off" && behavior!=="exclusive" && behavior!=="inclusive")throw Error("Missing price tax behavior");
     const metadata={taxBehavior:behavior,orderFlow:"ebook-r1",edition:"r1",sku,owner:key,credited:credited.join(",")};
     const line=credited.length?{price_data:{...(behavior==="off"?{}:{tax_behavior:behavior}),currency:"usd",product:price.product as string,unit_amount:amount},quantity:1}:{price:price.id,quantity:1};
-    const session=await stripe.checkout.sessions.create({mode:"payment",allow_promotion_codes:true,automatic_tax:{enabled:taxEnabled},line_items:[line],metadata,
+    const discount=await promotionDiscount(stripe,promotionCode);
+    const session=await stripe.checkout.sessions.create({mode:"payment",...discount,automatic_tax:{enabled:taxEnabled},line_items:[line],metadata,
       payment_intent_data:{metadata},customer_email:key?email.trim():undefined,
       success_url:origin+"/ebooks/thanks",cancel_url:origin+"/workbooks/"+sku});
     return reply({url:session.url});
-  }catch{return reply({error:"Please try again or contact Mailing Memories."},503)}
+  }catch(error){if(error instanceof InvalidPromotionCode)return reply({error:error.message},400);return reply({error:"Please try again or contact Mailing Memories."},503)}
 }

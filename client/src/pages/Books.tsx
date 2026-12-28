@@ -180,11 +180,12 @@ function Shelf(){
 }
 async function call(action:string,fields:Record<string,string>={}){
   const res=await fetch("/api/ebooks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...fields})});
+  if(res.status===400 && action==="checkout"){const data=await res.json();throw Error(data.error||"Check your promotion code and try again.");}
   if(!res.ok)throw Error(res.status===401?"This link has expired. Request a fresh link below.":res.status===422?"Use the email address that received your bookshelf link.":"We couldn’t complete that request. Please try again or email Mailing Memories.");
   return res;
 }
-async function checkout(sku:string,token="",email=""){
-  const data=await (await call("checkout",{sku,token,email})).json();
+async function checkout(sku:string,token="",email="",promotionCode=""){
+  const data=await (await call("checkout",{sku,token,email,promotionCode})).json();
   if(!data.url || new URL(data.url).hostname!=="checkout.stripe.com")throw Error("Check your bookshelf for this title.");
   window.location.assign(data.url);
 }
@@ -192,6 +193,7 @@ function Details({book:b,enabled,checking}:{book:Book;enabled:boolean;checking:b
   const all=b.id===master;
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [promotionCode,setPromotionCode]=useState("");
   return <>
     <Link href="/ebooks" className="book-back">← All ebooks</Link>
     <section className="book-feature book-detail" style={theme(b)}>
@@ -205,7 +207,7 @@ function Details({book:b,enabled,checking}:{book:Book;enabled:boolean;checking:b
           <li>Eight sample letters and a writing workbook</li>
           <li>A separate six-page printable pack</li></>}</ul>
         <strong className="book-price">{price(b)} USD</strong>
-        {enabled?<button disabled={busy} className="book-btn" onClick={async()=>{setBusy(true);try{await checkout(b.id)}catch(e){setError((e as Error).message);setBusy(false)}}}>{busy?"Opening checkout…":"Buy with Stripe"}</button>:<p className="book-status" role="status">{checking?"Loading checkout…":"Available soon"}</p>}
+        {enabled?<><label className="book-promo">Promotion code (optional)<input value={promotionCode} onChange={e=>{setPromotionCode(e.target.value);setError("")}} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} placeholder="Enter code" disabled={busy}/></label><button disabled={busy} className="book-btn" onClick={async()=>{setBusy(true);try{await checkout(b.id,"","",promotionCode)}catch(e){setError((e as Error).message);setBusy(false)}}}>{busy?"Opening checkout…":"Buy with Stripe"}</button></>:<p className="book-status" role="status">{checking?"Loading checkout…":"Available soon"}</p>}
         {error&&<p role="alert">{error}</p>}
         <p className="book-fine">Personal use · ZIP download with two PDFs · No physical delivery</p>
         {all?<p>Already own a title? <Link href="/ebooks/library">Open your bookshelf</Link> before checkout for $5 off each eligible ebook you own.</p>:
@@ -220,6 +222,7 @@ function Details({book:b,enabled,checking}:{book:Book;enabled:boolean;checking:b
 function Library({enabled}:{enabled:boolean}){
   const [token]=useState(()=>window.location.hash.slice(1));
   const [email,setEmail]=useState("");
+  const [promotionCode,setPromotionCode]=useState("");
   const [info,setInfo]=useState<{owned:string[];due:number}|null>(null);
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
@@ -236,12 +239,12 @@ function Library({enabled}:{enabled:boolean}){
         el.href=url;el.download="Mailing-Memories-"+sku+".zip";el.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
       })}>Download {books.find(b=>b.id===sku)?.name}</button></p>)}
       {(!info||info.due>0)&&<form onSubmit={e=>{e.preventDefault();void run(async()=>{
-        if(info)await checkout(master,token,email);
+        if(info)await checkout(master,token,email,promotionCode);
         else{await call("recover",{email});setNotice("If this email matches a purchase, a private link will arrive shortly.")}
       })}}>
         <p>{info?"Complete your collection for "+dollars(info.due)+". Confirm your purchase email to continue.":"Enter the email you used at checkout to request your private download link and see any credits."}</p>
         <label>Purchase email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-        <button className="book-btn" disabled={busy}>{busy?"Please wait…":info?"Complete my collection":"Email my link"}</button>
+        <>{info&&<label className="book-promo">Promotion code (optional)<input value={promotionCode} onChange={e=>setPromotionCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} placeholder="Enter code" disabled={busy}/></label>}</><button className="book-btn" disabled={busy}>{busy?"Please wait…":info?"Complete my collection":"Email my link"}</button>
       </form>}
       <p role="status">{notice}</p></>}
     <Link href="/ebooks">Browse all ebooks</Link></div>;
