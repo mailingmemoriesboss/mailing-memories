@@ -2,14 +2,14 @@ import Stripe from "stripe";
 import { promotionDiscount, InvalidPromotionCode } from "./promotionDiscount";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { skus, master, singles, quote, accessFor } from "../../../shared/ebooks";
-// R3 download assets are versioned separately; the existing r1 receipt/payment contract stays unchanged.
+// R4 download assets are versioned separately; the existing r1 receipt/payment contract stays unchanged.
 const checksums: Record<string,string> = {
-  "the-long-friendship": "e0e4d5d4c1401fbe516cc8e357d4405d4b256e2993800259574aba4c51e2a8cd",
-  "growth-and-pride": "695aa0bb8186f16fb32472e1d29023ce40c87798e50e47f35839360f6e54ed98",
-  "in-the-hard-season": "e9acd9927313a05df27a4a378a74133f0db1302551480313b6c359bf12e35c83",
-  "just-because": "4a356b436b64053f3a7a08ddb00d0256de651cefb58275ca33499b3cf9460a2c",
-  "complete-collection": "1f91486c44ac6a928ca3154a40afdcd1613b56f17f8ba24e5bde62a542ec1536",
-  "gratitude": "9820d30c03ce6e47e561e52db304eefc9962072213614093e956b8d5441f157e"
+  "the-long-friendship": "d9de14f2f5465b339fb1bfbc6929828bf2ac2897aa2bdfa157dd17e296bc239d",
+  "growth-and-pride": "bbb923e6900e3ac0859fe20e5f9f4114b2108c898641b690ca9e565f5c5aba3d",
+  "in-the-hard-season": "934380e25e8546a59e86b3e09e061fe9fcec918fc8c18d787dc01b6094c6b801",
+  "just-because": "b20e6d908ce8362694d8085e24d03e2d9d8355bc522082f2b7484556ba717e6b",
+  "complete-collection": "ab99f4b41f74d3a1a85c498e2afbadd9cc4c253a40f700af88bdc470f42e986c",
+  "gratitude": "ee9766e0f45c9804ab967240a20d6b6f996998cc9804f2c5984aab1153815bd6"
 };
 const env = (key:string) => Netlify.env.get(key) || "";
 const sha = (v:string | Buffer) => createHash("sha256").update(v).digest("hex");
@@ -124,7 +124,7 @@ export async function handleBook(req:Request){
     if(action==="library"&&key)return reply({owned,due:quote(master,owned)});
     if(!skus.includes(sku))return reply({},400);
     if(action==="download" && owned.includes(sku)){
-      const [file]=await db("files?select=payload&edition=eq."+sku+"-r3");
+      const [file]=await db("files?select=payload&edition=eq."+sku+"-r4");
       const bytes=Buffer.from(file.payload,"base64");
       if(sha(bytes)!==checksums[sku])throw Error("File mismatch");
       return new Response(bytes,{headers:{...headers,"Content-Type":"application/zip","Content-Disposition":'attachment; filename="Mailing-Memories-'+sku+'.zip"'}});
@@ -132,7 +132,7 @@ export async function handleBook(req:Request){
     if(action!=="checkout")return reply({},403);
     const amount=quote(sku,owned);
     if(!amount)return reply({owned,due:0});
-    const [file]=await db("files?select=sha256&edition=eq."+sku+"-r3");
+    const [file]=await db("files?select=sha256&edition=eq."+sku+"-r4");
     if(file?.sha256!==checksums[sku])throw Error("Missing edition");
     const price=await stripe.prices.retrieve(priceId(sku));
     if(!price.active || price.currency!=="usd" || price.type!=="one_time" || price.unit_amount!==quote(sku,[]))throw Error("Price mismatch");
