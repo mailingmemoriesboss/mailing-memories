@@ -196,7 +196,7 @@ function Details({book:b,enabled,checking}:{book:Book;enabled:boolean;checking:b
     <Link href="/ebooks" className="book-back">← All ebooks</Link>
     <section className="book-feature book-detail" style={theme(b)}>
       <Cover book={b}/><div>
-        <p className="book-kicker">Digital edition · {all?345:72} pages</p>
+        <p className="book-kicker">Digital edition · {all?350:72} pages</p>
         <h1>{b.name}</h1><p>{b.description}</p>
         <ul>{all?<><li>All 100 guided cards and 40 sample letters in one PDF</li>
           <li>Five themed workbooks, a connection journal and an annual planner</li>
