@@ -43,9 +43,42 @@ async function sendAccess(email:string,receipt?:string) {
     signal:AbortSignal.timeout(6500)});
   if(!res.ok) throw Error("Book email unavailable");
 }
+// Stripe's authenticated, completed Checkout Session is the source of truth
+// for both paid and complimentary orders. Free orders have no PaymentIntent.
+export function validateBookReceipt(s:Stripe.Checkout.Session) {
+  const meta=s.metadata || {}, sku=meta.sku, email=s.customer_details?.email || s.customer_email;
+  const credited=meta.credited?meta.credited.split(","):[];
+  const detail=s.total_details, subtotal=s.amount_subtotal, total=s.amount_total;
+  const free=s.payment_status==="no_payment_required";
+  if(!email || !skus.includes(sku) || meta.orderFlow!=="ebook-r1" || meta.edition!=="r1" ||
+    s.mode!=="payment" || s.status!=="complete" || s.currency!=="usd" || !s.livemode ||
+    (meta.owner && owner(email)!==meta.owner) || (credited.length&&!meta.owner) ||
+    credited.some(id=>!singles.includes(id)) || new Set(credited).size!==credited.length ||
+    (credited.length>0 && sku!==master) ||
+    subtotal===null || total===null || subtotal<=0 || subtotal!==quote(sku,credited) ||
+    !detail || !Number.isSafeInteger(detail.amount_discount) || detail.amount_discount<0 || detail.amount_discount>subtotal ||
+    !Number.isSafeInteger(detail.amount_tax) || detail.amount_tax<0 || (detail.amount_shipping??0)!==0 ||
+    !["off","inclusive","exclusive"].includes(meta.taxBehavior) ||
+    (meta.taxBehavior==="off" ? s.automatic_tax?.enabled!==false || detail.amount_tax!==0 : s.automatic_tax?.status!=="complete") ||
+    total!==subtotal-detail.amount_discount+(meta.taxBehavior==="exclusive"?detail.amount_tax:0) ||
+    (free ? total!==0 || detail.amount_discount!==subtotal || s.payment_intent!==null
+      : s.payment_status!=="paid" || total<=0 || typeof s.payment_intent!=="string" || !s.payment_intent.startsWith("pi_")))
+    throw Error("Invalid ebook payment");
+  return {session_id:s.id,owner_hash:owner(email),sku,amount:total,
+    payment_id:free?s.id:s.payment_intent as string,credited,email};
+}
 async function entitled(stripe:Stripe, key:string) {
-  const rows=await db("receipts?select=sku,payment_id,amount,credited&owner_hash=eq."+key);
+  const rows=await db("receipts?select=session_id,sku,payment_id,amount,credited&owner_hash=eq."+key);
   const eligible=await Promise.all(rows.map(async (r:any)=>{
+    if(r.amount===0 && r.payment_id===r.session_id && r.session_id.startsWith("cs_live_")){
+      const s=await stripe.checkout.sessions.retrieve(r.session_id);
+      let receipt;
+      try { receipt=validateBookReceipt(s); } catch { return null; }
+      return receipt.amount===0 && receipt.session_id===r.session_id && receipt.owner_hash===key &&
+        receipt.sku===r.sku && receipt.payment_id===r.payment_id &&
+        JSON.stringify(receipt.credited)===JSON.stringify(r.credited) ? r : null;
+    }
+    if(r.amount<=0 || !r.payment_id.startsWith("pi_"))return null;
     const pi=await stripe.paymentIntents.retrieve(r.payment_id,{expand:["latest_charge"]});
     const c=pi.latest_charge as Stripe.Charge;
     return pi.status==="succeeded" && pi.currency==="usd" && pi.amount_received===r.amount &&
@@ -56,21 +89,9 @@ async function entitled(stripe:Stripe, key:string) {
   return accessFor(ids);
 }
 export async function fulfillBook(s:Stripe.Checkout.Session) {
-  if(s.payment_status!=="paid")return;
-  const meta=s.metadata || {}, sku=meta.sku, email=s.customer_details?.email || s.customer_email;
-  const credited=meta.credited?meta.credited.split(","):[];
-  if(!email || !skus.includes(sku) || meta.edition!=="r1" || s.mode!=="payment" ||
-    s.currency!=="usd" || typeof s.payment_intent!=="string" || !s.livemode ||
-    (meta.owner && owner(email)!==meta.owner) || (credited.length&&!meta.owner) ||
-    s.amount_subtotal!==quote(sku,credited) || !s.amount_total ||
-    !s.total_details || (meta.taxBehavior==="off"
-      ? s.automatic_tax?.enabled!==false || s.total_details.amount_tax!==0
-      : s.automatic_tax?.status!=="complete") ||
-    s.total_details.amount_discount!==0 || (s.total_details.amount_shipping??0)!==0 ||
-    s.amount_total!==s.amount_subtotal+(meta.taxBehavior==="exclusive"?s.total_details.amount_tax:0) ||
-    !["off","inclusive","exclusive"].includes(meta.taxBehavior))throw Error("Invalid ebook payment");
-  await db("receipts?on_conflict=session_id",{session_id:s.id,owner_hash:owner(email),sku,amount:s.amount_total,
-    payment_id:s.payment_intent,credited});
+  if(s.payment_status==="unpaid")return;
+  const {email,...receipt}=validateBookReceipt(s);
+  await db("receipts?on_conflict=session_id",receipt);
   const path="receipts?session_id=eq."+encodeURIComponent(s.id);
   const [row]=await db(path+"&select=delivered_at");
   if(!row)throw Error("Receipt unavailable");
@@ -121,7 +142,7 @@ export async function handleBook(req:Request){
     if(behavior!=="off" && behavior!=="exclusive" && behavior!=="inclusive")throw Error("Missing price tax behavior");
     const metadata={taxBehavior:behavior,orderFlow:"ebook-r1",edition:"r1",sku,owner:key,credited:credited.join(",")};
     const line=credited.length?{price_data:{...(behavior==="off"?{}:{tax_behavior:behavior}),currency:"usd",product:price.product as string,unit_amount:amount},quantity:1}:{price:price.id,quantity:1};
-    const session=await stripe.checkout.sessions.create({mode:"payment",automatic_tax:{enabled:taxEnabled},line_items:[line],metadata,
+    const session=await stripe.checkout.sessions.create({mode:"payment",allow_promotion_codes:true,automatic_tax:{enabled:taxEnabled},line_items:[line],metadata,
       payment_intent_data:{metadata},customer_email:key?email.trim():undefined,
       success_url:origin+"/ebooks/thanks",cancel_url:origin+"/workbooks/"+sku});
     return reply({url:session.url});
