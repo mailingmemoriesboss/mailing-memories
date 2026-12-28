@@ -66,6 +66,7 @@ export default function SendCard() {
   const [returnZip, setReturnZip] = useState("");
 
   const [contactEmail, setContactEmail] = useState("");
+  const [promotionCode, setPromotionCode] = useState("");
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -313,7 +314,7 @@ setLocation("/order-confirmed");
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ contactEmail, order: pendingOrder }),
+          body: JSON.stringify({ contactEmail, order: pendingOrder, promotionCode }),
         }
       );
 
@@ -1193,6 +1194,9 @@ Payment received. Your letter has been submitted successfully. Order ID: {savedO
                         </div>
                       )}
 
+                      <label style={{display:"block",fontFamily:"var(--font-sans)",fontSize:"0.84rem",marginTop:"12px"}}>Promotion code (optional)
+                        <input type="text" value={promotionCode} onChange={e=>setPromotionCode(e.target.value)} disabled={isSubmitting} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={64} placeholder="Enter code" style={{display:"block",width:"100%",padding:"12px",marginTop:"6px",border:"1px solid var(--mm-line)",background:"white"}} />
+                      </label>
                       <button
                         onClick={handleCreateOrder}
                         disabled={isSubmitting || !canAdvance()}
@@ -1213,7 +1217,7 @@ Payment received. Your letter has been submitted successfully. Order ID: {savedO
                       >
 {isSubmitting
   ? "Preparing Secure Checkout..."
-  : "Continue to Secure Payment — $15"}
+  : "Continue to Secure Payment"}
                       </button>
                     </div>
 
