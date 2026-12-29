@@ -38,6 +38,7 @@ test("weekly flow without a live provider",async t=>{
       return new Response(null,{status:204});
     }
     if(method==="DELETE")return new Response(null,{status:204});
+    if(url.includes("select=stop_token&confirmation_hash=eq."))return Response.json([{stop_token:token}]);
     assert.match(url,/confirmed_at=lt.*stopped_at=is.null.*last_issue.lt/);
     return Response.json(active&&!issue?[{id:"abc",email:"reader@example.org",issue_count:issue,stop_token:token}]:[]);
   });
@@ -57,7 +58,10 @@ test("weekly flow without a live provider",async t=>{
   assert.equal(active,false);
   const result=await request({action:"confirm",token:code});
   assert.equal(result.headers.get("content-type"),"application/pdf");
-  assert.equal(Buffer.from(await result.arrayBuffer()).subarray(0,5).toString(),"%PDF-");
+  assert.equal(result.headers.get("X-Weekly-Stop"),token);
+  const pdf=Buffer.from(await result.arrayBuffer());
+  assert.equal(pdf.subarray(0,5).toString(),"%PDF-");
+  assert.equal(createHash("sha256").update(pdf).digest("hex"),"384f7f6e55f09b69d0cf5b5353e84d63655337a24305246e7dfba650e7337a6b");
   assert.ok(active);
   t.mock.timers.enable({apis:["Date"],now:Date.parse("2026-12-29T15:00:00Z")});
   await send();await send();
