@@ -1,3 +1,4 @@
+import { WeeklyOffer } from "./Weekly";
 import { useState } from "react";
 import { Link } from "wouter";
 import { CardDivider, FadeIn, PageShell } from "@/components/Layout";
@@ -571,6 +572,7 @@ export default function Home() {
         <p style={{margin:"12px auto 22px"}}>Find a starting point for a thank-you, a note of encouragement or a letter to an old friend. Explore five ebooks and the complete collection.</p>
         <Link href="/ebooks" style={secondaryButton} className="inline-flex items-center justify-center">Browse the ebooks</Link>
       </section>
+      <WeeklyOffer source="home" />
       <TrustAndPolicies />
       <FinalCTA />
       </div>

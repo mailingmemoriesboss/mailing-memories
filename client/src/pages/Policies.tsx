@@ -58,6 +58,13 @@ const sections = [
     ],
   },
   {
+    title: "Weekly letter ideas",
+    body: [
+      "When you request the free sample, we use your email to send a confirmation link. Confirming signs you up for weekly writing ideas. Buying a product does not subscribe you.",
+      "We use Supabase to store your email, signup source, consent and delivery history, and Resend to deliver the emails. Use the unsubscribe link in any weekly note to stop. For help or deletion requests, contact mailingmemoriesboss@gmail.com.",
+    ],
+  },
+  {
     title: "Privacy and sensitive order data",
     body: [
       "Mailing Memories uses message text, recipient address details, customer contact information, and return-address details to prepare, fulfill, and support your order.",
