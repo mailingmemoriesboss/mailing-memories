@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import sampler from "./_lib/sampler.mjs";
 import { origin, ready, db, deliver } from "./_lib/letters.mjs";
 const hash = value=>createHash("sha256").update(value).digest("hex");
 const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex","Referrer-Policy":"no-referrer"};
@@ -18,10 +18,14 @@ export default async function handler(req,context) {
     if(data?.action==="confirm"){
       if(typeof data.token!=="string" || !/^[a-f0-9]{64}$/.test(data.token))return status(400);
       const file="Mailing-Memories-Free-Sample-Pack.pdf";
-      const pdf=await readFile("netlify/assets/"+file);
+      const pdf=Buffer.from(sampler,"base64");
       if(pdf.subarray(0,5).toString()!=="%PDF-")return status(503);
-      if(!await db("rpc/mm_letter_confirm","POST",{digest:hash(data.token)}))return status(410);
-      return new Response(pdf,{headers:{...headers,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="'+file+'"'}});
+      const digest=hash(data.token);
+      if(!await db("rpc/mm_letter_confirm","POST",{digest}))return status(410);
+      // Let readers opt out from the download page without waiting for Tuesday.
+      const [row]=await db("mm_letter_list?select=stop_token&confirmation_hash=eq."+digest+"&stopped_at=is.null&limit=1").catch(()=>[]);
+      const preference=row?.stop_token?{"X-Weekly-Stop":row.stop_token}:{};
+      return new Response(pdf,{headers:{...headers,...preference,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="'+file+'"'}});
     }
     if(data?.action!=="request"||data.consent!==true||typeof data.email!=="string")return status(400);
     if(data.company)return status(202);
@@ -47,5 +51,8 @@ export default async function handler(req,context) {
       throw error;
     }
     return status(202);
-  }catch{return status(503)}
+  }catch(error){
+    console.error("Letter list request failed", data?.action==="confirm"?"confirm":"request", /^Subscriber storage [0-9]{3}$/.test(error.message)?error.message:"delivery or availability");
+    return status(503);
+  }
 }

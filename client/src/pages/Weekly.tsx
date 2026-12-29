@@ -9,6 +9,16 @@ const track = (event:string, placement:string) => {
 
 export function WeeklyOffer({source}:{source:"home"|"ebooks"|"weekly"}) {
   const [token,setToken]=useState(()=>source==="weekly" ? new URLSearchParams(window.location.hash.slice(1)).get("confirm") : null);
+  const [stop,setStop]=useState("");
+  useEffect(()=>{
+    if(source!=="weekly")return;
+    const update=()=>{
+      setToken(new URLSearchParams(window.location.hash.slice(1)).get("confirm"));
+      setState("idle");setPdf("");setError("");setStop("");
+    };
+    window.addEventListener("hashchange",update);
+    return ()=>window.removeEventListener("hashchange",update);
+  },[source]);
   const [pdf,setPdf]=useState("");
   const [state,setState]=useState<"idle"|"busy"|"sent"|"ready">("idle");
   const [error,setError]=useState("");
@@ -32,6 +42,7 @@ export function WeeklyOffer({source}:{source:"home"|"ebooks"|"weekly"}) {
       }
       if(token){
         if(!res.headers.get("content-type")?.includes("application/pdf"))throw new Error();
+        setStop(res.headers.get("X-Weekly-Stop")??"");
         setPdf(URL.createObjectURL(await res.blob()));setState("ready");
         window.history.replaceState(null,"","/weekly");
         track("weekly_sample_ready",source);
@@ -52,6 +63,7 @@ export function WeeklyOffer({source}:{source:"home"|"ebooks"|"weekly"}) {
           <p>You’re on the Tuesday list. Save your PDF now, or use the link in your email again within seven days.</p>
           <a className="mw-btn" href={pdf} download="Mailing-Memories-Free-Sample-Pack.pdf" onClick={()=>track("weekly_sample_download",source)}>Download my 10 cards</a>
           <p className="mw-small">On a phone, turn it sideways to see both sides of the card. <a href={pdf} target="_blank" rel="noreferrer">Open PDF</a></p>
+          {stop&&<p className="mw-small"><a href={"/.netlify/functions/stop-letters?t="+encodeURIComponent(stop)}>Unsubscribe from weekly ideas</a></p>}
         </>:state==="sent"?<>
           <p>Look for “Confirm your email to get your 10 free writing cards” from Mailing Memories. Follow the link and confirm to download your PDF.</p>
           <p className="mw-small">Check spam or Promotions, too. Already requested a link? Use the most recent one or wait ten minutes to try again.</p>
