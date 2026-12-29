@@ -19,7 +19,7 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      // Campaign attribution is limited to the known public ebook experiment.
+      // Campaign attribution is limited to known public campaigns.
       // Never forward arbitrary query values, tokens, email addresses, or checkout IDs.
       const campaign = new URLSearchParams(window.location.search);
       const publicEbookPage = window.location.pathname === '/ebooks' ||
@@ -34,6 +34,18 @@
           campaign_source: source,
           campaign_medium: 'organic_social',
           campaign_name: 'ebook_discovery',
+          campaign_content: content
+        });
+      }
+      if (window.location.pathname === '/weekly' && !window.location.hash &&
+          ['facebook', 'instagram'].includes(source) &&
+          campaign.get('utm_medium') === 'organic_social' &&
+          campaign.get('utm_campaign') === 'weekly_sampler' &&
+          ['recipe', 'closing', 'just_because', 'sampler', 'profile'].includes(content)) {
+        gtag('set', {
+          campaign_source: source,
+          campaign_medium: 'organic_social',
+          campaign_name: 'weekly_sampler',
           campaign_content: content
         });
       }
