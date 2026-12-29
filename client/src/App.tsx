@@ -1,3 +1,4 @@
+import Weekly from "./pages/Weekly";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -21,6 +22,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path="/weekly" component={Weekly} />
       <Route path={"/send"} component={SendCard} />
       <Route path={"/order-confirmed"} component={OrderConfirmed} />
       <Route path={"/messages"} component={Messages} />

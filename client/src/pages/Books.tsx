@@ -1,3 +1,4 @@
+import { WeeklyOffer } from "./Weekly";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "wouter";
 import { PageShell, CardDivider } from "@/components/Layout";
@@ -176,6 +177,7 @@ function Shelf(){
     <div className="book-grid">{DECKS.map(b=><Link key={b.id} href={path(b)} className="book-item" style={theme(b)}>
       <Cover book={b}/><h3>{b.name}</h3><p>{b.description}</p><span>View ebook · {price(b)}</span></Link>)}</div>
     <p className="book-foot">Each ebook includes a separate printable pack. All downloads are for personal use. No physical item ships.</p>
+    <WeeklyOffer source="ebooks" />
   </>;
 }
 async function call(action:string,fields:Record<string,string>={}){
