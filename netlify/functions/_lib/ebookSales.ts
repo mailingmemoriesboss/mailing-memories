@@ -50,7 +50,9 @@ export function validateBookReceipt(s:Stripe.Checkout.Session) {
   const meta=s.metadata || {}, sku=meta.sku, email=s.customer_details?.email || s.customer_email;
   const credited=meta.credited?meta.credited.split(","):[];
   const detail=s.total_details, subtotal=s.amount_subtotal, total=s.amount_total;
-  const free=s.payment_status==="no_payment_required";
+  // Stripe can mark a fully discounted Checkout as paid even without a PaymentIntent.
+  // Only accept that shape for a zero total with a full discount and no intent below.
+  const free=total===0 && (s.payment_status==="paid" || s.payment_status==="no_payment_required");
   if(!email || !skus.includes(sku) || meta.orderFlow!=="ebook-r1" || meta.edition!=="r1" ||
     s.mode!=="payment" || s.status!=="complete" || s.currency!=="usd" || !s.livemode ||
     (meta.owner && owner(email)!==meta.owner) || (credited.length&&!meta.owner) ||
